@@ -1,0 +1,5 @@
+model,best_params,best_cv_f1_macro
+MultinomialNB,{'model__alpha': 0.1},0.6667958267252183
+LogisticRegression,"{'model__alpha': 0.1, 'model__l1_ratio': 0}",0.7026582354160105
+RandomForest,"{'model__n_estimators': 200, 'model__min_samples_leaf': 2, 'model__max_depth': 30}",0.6580827824558171
+GradientBoosting,"{'model__n_estimators': 200, 'model__max_depth': 3, 'model__learning_rate': 0.2}",0.6795643778437972

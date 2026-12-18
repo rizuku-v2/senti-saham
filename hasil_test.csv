@@ -1,0 +1,17 @@
+metrik,nilai
+accuracy,0.7811550151975684
+f1_macro,0.7595839184788299
+roc_auc_ovr,0.9110553230628943
+precision_Negative,0.7515923566878981
+recall_Negative,0.7515923566878981
+f1_Negative,0.7515923566878981
+support_Negative,157.0
+precision_Neutral,0.6959459459459459
+recall_Neutral,0.7006802721088435
+f1_Neutral,0.6983050847457627
+support_Neutral,147.0
+precision_Positive,0.830028328611898
+recall_Positive,0.827683615819209
+f1_Positive,0.8288543140028288
+support_Positive,354.0
+model_terbaik,LogisticRegression
