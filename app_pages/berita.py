@@ -110,38 +110,36 @@ if muat or ("berita_rows" in st.session_state and loaded_src == sumber):
                  icon=":material/play_arrow:", width="stretch"):
         en_rows = [r for r in rows if r["lang"] == "en"]
         translations = {}
-        if en_rows:
-            if len(en_rows) > TRANSLATE_CAP:
-                st.info(t("news_cap").format(cap=TRANSLATE_CAP, n=len(en_rows)),
-                        icon=":material/translate:")
-                en_rows = en_rows[:TRANSLATE_CAP]
-            gagal = 0
-            tbar = st.progress(0, text=t("news_translating"))
-            for i, r in enumerate(en_rows):
-                try:
-                    translations[r["title"]] = translate_to_id(r["title"])
-                except Exception:  # noqa: BLE001 - keep original on failure
-                    translations[r["title"]] = r["title"]
-                    gagal += 1
-                tbar.progress((i + 1) / len(en_rows))
-            tbar.empty()
-            if gagal:
-                st.warning(t("news_tr_fail").format(n=gagal), icon=":material/warning:")
-            else:
-                st.caption(t("news_tr_ok"))
-        bar = st.progress(0, text=t("news_progress"))
-        hasil = []
-        for i, r in enumerate(rows):
-            teks_id = translations.get(r["title"], r["title"])
-            p = pipeline.predict_proba([teks_id])[0]
-            j = int(p.argmax())
-            hasil.append({"title": r["title"], "link": r["link"],
-                          "translation": translations.get(r["title"], ""),
-                          "source": r.get("source", ""),
-                          "prediction": kelas[j],
-                          "confidence": round(float(p[j]), 4)})
-            bar.progress((i + 1) / len(rows))
-        bar.empty()
+        with st.status(t("news_translating") if en_rows else t("news_progress"), expanded=True) as s:
+            if en_rows:
+                if len(en_rows) > TRANSLATE_CAP:
+                    s.write(t("news_cap").format(cap=TRANSLATE_CAP, n=len(en_rows)))
+                    en_rows = en_rows[:TRANSLATE_CAP]
+                gagal = 0
+                tbar = st.progress(0, text=t("news_translating"))
+                for i, r in enumerate(en_rows):
+                    try:
+                        translations[r["title"]] = translate_to_id(r["title"])
+                    except Exception:  # noqa: BLE001 - keep original on failure
+                        translations[r["title"]] = r["title"]
+                        gagal += 1
+                    tbar.progress((i + 1) / len(en_rows))
+                tbar.empty()
+                s.write(t("news_tr_ok") if not gagal else t("news_tr_fail").format(n=gagal))
+            bar = st.progress(0, text=t("news_progress"))
+            hasil = []
+            for i, r in enumerate(rows):
+                teks_id = translations.get(r["title"], r["title"])
+                p = pipeline.predict_proba([teks_id])[0]
+                j = int(p.argmax())
+                hasil.append({"title": r["title"], "link": r["link"],
+                              "translation": translations.get(r["title"], ""),
+                              "source": r.get("source", ""),
+                              "prediction": kelas[j],
+                              "confidence": round(float(p[j]), 4)})
+                bar.progress((i + 1) / len(rows))
+            bar.empty()
+            s.update(label=t("news_done").format(n=len(rows)), state="complete", expanded=False)
         st.session_state["berita_hasil"] = pd.DataFrame(hasil)
 
 out = st.session_state.get("berita_hasil")

@@ -61,18 +61,20 @@ if st.button(t("batch_run"), key="batch_run", type="primary",
     if teks.empty:
         st.warning(t("batch_novalid"), icon=":material/warning:")
         st.stop()
-    bar = st.progress(0, text=t("batch_progress"))
-    hasil = []
-    chunk = 200
-    for i in range(0, len(teks), chunk):
-        pot = teks.iloc[i:i + chunk]
-        proba = pipeline.predict_proba(pot.tolist())
-        for txt, p in zip(pot, proba):
-            j = int(p.argmax())
-            hasil.append({"text": txt[:300], "prediction": kelas[j],
-                          "confidence": round(float(p[j]), 4)})
-        bar.progress(min((i + chunk) / len(teks), 1.0))
-    bar.empty()
+    with st.status(t("batch_progress"), expanded=True) as s:
+        bar = st.progress(0, text=t("batch_progress"))
+        hasil = []
+        chunk = 200
+        for i in range(0, len(teks), chunk):
+            pot = teks.iloc[i:i + chunk]
+            proba = pipeline.predict_proba(pot.tolist())
+            for txt, p in zip(pot, proba):
+                j = int(p.argmax())
+                hasil.append({"text": txt[:300], "prediction": kelas[j],
+                              "confidence": round(float(p[j]), 4)})
+            bar.progress(min((i + chunk) / len(teks), 1.0))
+        bar.empty()
+        s.update(label=t("batch_done").format(n=len(teks)), state="complete", expanded=False)
     st.session_state["batch_hasil"] = pd.DataFrame(hasil)
 
 out = st.session_state.get("batch_hasil")

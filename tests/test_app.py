@@ -22,3 +22,11 @@ def test_indonesian_toggle():
     at.button(key="prediksi").click().run(timeout=60)
     assert not at.exception
     assert at.warning, "peringatan teks kosong tidak muncul"
+
+
+def test_query_prefill():
+    at = AppTest.from_file("../app.py")
+    at.query_params["text"] = "Saham BBCA terbang tinggi"
+    at.run(timeout=60)
+    assert not at.exception
+    assert "BBCA" in at.text_area(key="teks").value

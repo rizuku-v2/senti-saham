@@ -49,7 +49,8 @@ Tweets from ID-SMSA (Hartanto et al., Data in Brief 2025, doi:10.1016/j.dib.2025
 
 ## Credits
 
-UI components: Streamlit plus streamlit-extras. Map tiles (c) OpenStreetMap
+UI components: Streamlit plus streamlit-extras. Widget patterns checked against
+the Streamlit cheat sheet by daniellewisdl. Map tiles (c) OpenStreetMap
 contributors, ODbL (see `buat_peta.py`).
 
 ## License

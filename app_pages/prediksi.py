@@ -17,6 +17,10 @@ bundle = bundle_atau_stop()
 pipeline = bundle["pipeline"]
 classes_info = bundle.get("classes_info", {})
 
+qp = st.query_params
+if "text" in qp and "teks" not in st.session_state:
+    st.session_state["teks"] = qp["text"][:MAX_CHAR]
+
 st.header(t("pred_header"), icon=":material/candlestick_chart:")
 st.caption(t("pred_caption"))
 
@@ -118,5 +122,15 @@ with st.expander(t("pred_info"), icon=":material/info:"):
     st.write(t("pred_info3"))
     for nama, arti in classes_info.items():
         st.write(f"- {nama}: {arti}")
+
+with st.expander(t("pred_api"), icon=":material/api:"):
+    st.caption(t("pred_api_cap"))
+    st.code('curl -X POST http://localhost:8000/predict '
+            '-H "Content-Type: application/json" '
+            '-d \'{"text": "Saham BBCA terbang"}\'', language="bash")
+    st.code('import requests\n'
+            'r = requests.post("http://localhost:8000/predict",\n'
+            '                  json={"text": "Saham BBCA terbang"})\n'
+            'print(r.json())', language="python")
 
 st.caption(t("pred_footer"))
