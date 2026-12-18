@@ -3,3 +3,5 @@ streamlit>=1.57
 pandas>=2.0
 joblib>=1.3
 feedparser
+yfinance
+deep_translator

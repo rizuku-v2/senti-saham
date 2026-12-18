@@ -1,23 +1,20 @@
 # senti-saham
 
-[![python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org)
-[![streamlit](https://img.shields.io/badge/streamlit-1.68-red)](https://streamlit.io)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![demo live](https://img.shields.io/badge/demo-live-brightgreen)](https://senti-saham.streamlit.app/) [![python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-<!-- TODO: tempel URL Streamlit Cloud di sini setelah deploy, mis. https://senti-saham.streamlit.app -->
+Indonesian stock sentiment classifier (Positive / Neutral / Negative) built on TF-IDF plus LogisticRegression, trained on 3,288 ID-SMSA tweets and 578 fresh market headlines labeled by hand in December 2026. On the ID-SMSA test split it scores accuracy 0.767, F1-macro 0.748 and ROC-AUC OvR 0.907; on unseen fresh headlines the combined training reaches F1-macro 0.505 against 0.442 for the tweet-only baseline. Try it live at https://senti-saham.streamlit.app/
 
-Aplikasi klasifikasi sentimen saham berbahasa Indonesia (Positive / Neutral / Negative).
-Modelnya LogisticRegression + TF-IDF, dilatih gabungan 2.630 tweet IDSMSA dan
-404 headline fresh yang dikumpulkan dan dilabeli sendiri Desember 2026.
+## What is inside
 
-Angka uji IDSMSA: akurasi 0,767, F1-macro 0,748, ROC-AUC OvR 0,907.
-Di data fresh yang belum pernah dilihat saat latih, model gabungan dapat F1-macro
-0,505 lawan 0,442 kalau cuma latih di tweet. Selisih itu isi utama laporan.
+- Predict: paste one Indonesian post or headline and get its sentiment with probabilities.
+- Batch CSV: upload a CSV of texts, get a sentiment summary plus a downloadable result file.
+- Live News: fetch fresh ID and global market headlines over RSS, translate the English ones, then score each.
+- Market: Jakarta Composite Index (IHSG / ^JKSE) chart with last close and period change, via Yahoo Finance.
+- Monitor: local prediction log with counts, a distribution chart and recent rows.
+- REST API (`api.py`, FastAPI): `POST /predict` returns label, confidence and probabilities; runs under uvicorn.
+- Docker (`Dockerfile`): one image that serves the API on port 8000.
 
-Aplikasinya tiga halaman: prediksi satu teks, analisis batch dari CSV, dan
-berita live yang narik headline pasar modal CNBC Indonesia lewat RSS.
-
-## Cara jalan lokal
+## Run locally
 
 ```bash
 cd senti-saham
@@ -25,37 +22,31 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Buka `http://localhost:8501`.
+Open `http://localhost:8501`. For the API instead: `pip install -r requirements-api.txt` then `uvicorn api:app --reload`.
 
-## Latih ulang model
+## Retrain the model
 
 ```bash
 python latih.py
 ```
 
-Skrip ini yang dipakai, bukan notebook. Notebook `.ipynb` cerminannya buat
-dikerjakan di Colab. Outputnya `model_sentimen.joblib` plus CSV metrik dan
-gambar di folder `gambar/`.
+This is the script that counts; the `.ipynb` notebook mirrors it for Colab. It writes `model_sentimen.joblib`, metric CSVs and plots into `gambar/`. Rebuild the report and slides from the results with `python buat_laporan.py`.
 
-Laporan dan slide dibuat ulang dari hasil latih dengan `python buat_laporan.py`.
+## Layout
 
-## Isi repo
-
-- `app.py`, `app_pages/`, `lib_model.py`: aplikasi Streamlit
-- `latih.py`, notebook `.ipynb`: training baseline vs gabungan
-- `IDSMSA.csv`, `data_fresh.csv`, `LABEL_GUIDE.md`: data dan panduan pelabelan
-- `model_sentimen.joblib`: model pemenang (skenario gabungan)
-- `hasil_*.csv`, `gambar/`: metrik dan visualisasi
-- `buat_laporan.py`, PDF, PPTX: laporan dan slide
-- `tests/`: smoke test yang dijalankan CI
+- `app.py`, `app_pages/`, `lib_model.py`: Streamlit app and shared model helpers
+- `api.py`, `Dockerfile`, `requirements-api.txt`: REST API and container
+- `latih.py`, notebook `.ipynb`: baseline vs combined training
+- `IDSMSA.csv`, `data_fresh.csv`, `LABEL_GUIDE.md`: data and labeling guide
+- `model_sentimen.joblib`: winning model (combined scenario)
+- `hasil_*.csv`, `gambar/`: metrics and plots
+- `buat_laporan.py`, PDF, PPTX: report and slides
+- `tests/`: smoke tests run by CI
 
 ## Data
 
-Tweet dari ID-SMSA (Hartanto dkk., Data in Brief 2025,
-doi:10.1016/j.dib.2025.111571, lisensi MIT). Headline fresh dari RSS publik
-Detik Finance, CNBC Indonesia, dan Antara, dilabeli manual mengikuti
-`LABEL_GUIDE.md`. Detail sitasi ada di `CITATION.cff`.
+Tweets from ID-SMSA (Hartanto et al., Data in Brief 2025, doi:10.1016/j.dib.2025.111571, MIT license). Fresh headlines from the public RSS feeds of Detik Finance, CNBC Indonesia and Antara, labeled by hand following `LABEL_GUIDE.md`. Cite both via `CITATION.cff`.
 
-## Lisensi
+## License
 
-MIT, lihat `LICENSE`.
+MIT, see `LICENSE`.

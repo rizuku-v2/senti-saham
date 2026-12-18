@@ -7,3 +7,5 @@ venv/
 .ipynb_checkpoints/
 *_tmp.csv
 *.log
+data_log.csv
+data_koreksi.csv
