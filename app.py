@@ -1,6 +1,7 @@
 """Entrypoint: language switch + sidebar navigation."""
 
 import streamlit as st
+from streamlit_extras.metric_cards import style_metric_cards
 
 from lib_i18n import t
 
@@ -8,6 +9,14 @@ st.set_page_config(
     page_title="Indonesian stock sentiment",
     page_icon=":material/candlestick_chart:",
     layout="centered",
+)
+style_metric_cards(
+    background_color="#1E293B",
+    border_color="#334155",
+    border_left_color="#60A5FA",
+    border_size_px=1,
+    border_radius_px=6,
+    box_shadow=True,
 )
 
 st.sidebar.radio(

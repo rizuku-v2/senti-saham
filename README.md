@@ -47,6 +47,11 @@ This is the script that counts; the `.ipynb` notebook mirrors it for Colab. It w
 
 Tweets from ID-SMSA (Hartanto et al., Data in Brief 2025, doi:10.1016/j.dib.2025.111571, MIT license). Fresh headlines from the public RSS feeds of Detik Finance, CNBC Indonesia and Antara, labeled by hand following `LABEL_GUIDE.md`. Cite both via `CITATION.cff`.
 
+## Credits
+
+UI components: Streamlit plus streamlit-extras. Map tiles (c) OpenStreetMap
+contributors, ODbL (see `buat_peta.py`).
+
 ## License
 
 MIT, see `LICENSE`.

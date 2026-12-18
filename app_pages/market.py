@@ -1,5 +1,7 @@
 """Market page: Jakarta Composite Index chart via Yahoo Finance."""
 
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
@@ -61,3 +63,10 @@ st.line_chart(
     alt=t("mkt_alt").format(p=period, last=last, pct=pct),
 )
 st.caption(t("mkt_days").format(n=len(close), a=close.index[0].date(), b=close.index[-1].date()))
+
+with st.container(border=True):
+    st.subheader(t("mkt_map"), icon=":material/location_on:")
+    st.image(
+        str(Path(__file__).resolve().parent.parent / "gambar" / "peta_idx.png"),
+        caption=t("mkt_map_cap"),
+    )
