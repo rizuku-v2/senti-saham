@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: senti-saham
+message: "Kalau memakai kode ini, sitasi repo ini dan dataset ID-SMSA di bawah."
+authors:
+  - family-names: Fadhilah
+    given-names: Rizki
+version: 1.0.0
+date-released: 2026-12-18
+url: https://github.com/rizuku-v2/senti-saham
+preferred-citation:
+  type: article
+  title: "ID-SMSA: Indonesian stock market dataset for sentiment analysis"
+  authors:
+    - family-names: Hartanto
+      given-names: Jason
+    - family-names: Liundi
+      given-names: Timothy
+    - family-names: Sutoyo
+      given-names: Rhio
+    - family-names: Andangsari
+      given-names: Esther Widhi
+  journal: Data in Brief
+  volume: 60
+  year: 2025
+  doi: 10.1016/j.dib.2025.111571
