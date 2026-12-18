@@ -53,4 +53,10 @@ page = st.navigation(
     ],
     position="sidebar",
 )
+st.sidebar.divider()
+st.sidebar.markdown(
+    "[![GitHub stars](https://img.shields.io/github/stars/rizuku-v2/senti-saham?style=social)]"
+    "(https://github.com/rizuku-v2/senti-saham)"
+)
+st.sidebar.caption(t("nav_star"))
 page.run()
