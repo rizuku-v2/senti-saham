@@ -23,10 +23,12 @@ TICKER = "^JKSE"
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def load_jkse(period):
+def load_jkse(period="6mo", start=None, end=None):
     """Download JKSE daily prices (cached 1 hour). Raises on failure."""
     import yfinance as yf
 
+    if start:
+        return yf.download(TICKER, start=start, end=end, progress=False, auto_adjust=True)
     return yf.download(TICKER, period=period, progress=False, auto_adjust=True)
 
 BADGE = {

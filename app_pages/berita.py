@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from lib_charts import sentiment_bar
+from lib_emiten import emiten_section
 from lib_i18n import t
 from lib_model import BADGE, bundle_atau_stop, translate_to_id
 
@@ -166,3 +167,4 @@ if out is not None and not out.empty:
     st.download_button(t("news_dl"), out.to_csv(index=False).encode("utf-8"),
                        file_name="hasil_berita.csv", mime="text/csv",
                        icon=":material/download:", key="berita_dl")
+    emiten_section(out.assign(text=out["title"]), "text", "prediction")

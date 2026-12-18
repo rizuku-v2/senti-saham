@@ -5,6 +5,7 @@ import streamlit as st
 from pandas.api.types import is_string_dtype
 
 from lib_charts import sentiment_bar
+from lib_emiten import emiten_section
 from lib_i18n import t
 from lib_model import DATA_PATH, bundle_atau_stop
 
@@ -98,3 +99,5 @@ with st.container(border=True):
     st.download_button(t("batch_dl"), out.to_csv(index=False).encode("utf-8"),
                        file_name="hasil_sentimen.csv", mime="text/csv",
                        icon=":material/download:", key="batch_dl")
+
+emiten_section(out, "text", "prediction")

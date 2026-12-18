@@ -134,6 +134,11 @@ STR = {
         "mon_dist": "Prediction distribution",
         "mon_alt": "Prediction counts per sentiment class from the local log",
         "mon_recent": "Recent predictions",
+        "mon_trend_hist": "History: training sentiment vs IHSG",
+        "mon_trend_log": "Your log vs IHSG",
+        "mon_need_days": "Need logs from 2+ different days for a trend. Predictions you make are logged automatically.",
+        "em_header": "Per emiten",
+        "em_none": "No tracked tickers mentioned (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO).",
     },
     "id": {
         "nav_predict": "Prediksi",
@@ -266,6 +271,11 @@ STR = {
         "mon_dist": "Distribusi prediksi",
         "mon_alt": "Jumlah prediksi per kelas sentimen dari log lokal",
         "mon_recent": "Prediksi terakhir",
+        "mon_trend_hist": "Historis: sentimen latih vs IHSG",
+        "mon_trend_log": "Log kamu vs IHSG",
+        "mon_need_days": "Butuh log dari 2+ hari berbeda untuk tren. Prediksi yang kamu buat tercatat otomatis.",
+        "em_header": "Per emiten",
+        "em_none": "Tidak ada ticker terpantau disebut (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO).",
     },
 }
 

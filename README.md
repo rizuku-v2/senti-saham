@@ -11,7 +11,8 @@ Indonesian stock sentiment classifier (Positive / Neutral / Negative) built on T
 - Batch CSV: upload a CSV of texts, get a sentiment summary plus a downloadable result file.
 - Live News: fetch fresh ID and global market headlines over RSS, translate the English ones, then score each.
 - Market: Jakarta Composite Index (IHSG / ^JKSE) chart with last close and period change, via Yahoo Finance.
-- Monitor: local prediction log with counts, a distribution chart and recent rows.
+- Monitor: local prediction log with counts, a distribution chart and recent rows, plus sentiment-vs-IHSG trend overlays (training history and your own log).
+- Per-emiten breakdown (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO) on the Batch and Live News pages.
 - REST API (`api.py`, FastAPI): `POST /predict` returns label, confidence and probabilities; runs under uvicorn.
 - Docker (`Dockerfile`): one image that serves the API on port 8000.
 
