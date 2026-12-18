@@ -11,7 +11,7 @@ pipeline = bundle["pipeline"]
 kelas = list(pipeline.classes_)
 
 st.header("Analisis batch CSV", icon=":material/table_chart:")
-st.caption("Unggah CSV berisi kolom teks (mis. tweet) untuk dianalisis sekaligus.")
+st.caption("Unggah CSV berisi kolom teks (postingan X/Threads/Stockbit, headline) untuk dianalisis sekaligus.")
 
 with st.container(border=True):
     berkas = st.file_uploader("File CSV", type=["csv"], key="batch_file",

@@ -22,6 +22,12 @@ halaman = st.navigation(
             icon=":material/table_chart:",
             help="Analisis banyak teks sekaligus dari file CSV, dengan ringkasan dan unduhan hasil.",
         ),
+        st.Page(
+            "app_pages/berita.py",
+            title="Berita live",
+            icon=":material/newspaper:",
+            help="Ambil headline pasar modal terkini via RSS lalu analisis sentimennya satu per satu.",
+        ),
     ],
     position="sidebar",
 )

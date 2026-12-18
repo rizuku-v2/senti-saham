@@ -32,10 +32,10 @@ with st.container(border=True):
         st.session_state["teks"] = CONTOH["Negatif"]
 
     st.text_area(
-        "Teks tweet",
+        "Teks postingan",
         key="teks",
         height=140,
-        placeholder="Tulis atau tempel tweet tentang saham di sini…",
+        placeholder="Tulis atau tempel postingan (X, Threads, Stockbit) atau headline tentang saham…",
     )
     klik = st.button("Prediksi sentimen", key="prediksi", type="primary",
                      icon=":material/auto_awesome:", width="stretch")
@@ -43,7 +43,7 @@ with st.container(border=True):
 isi = (st.session_state.get("teks") or "").strip()
 if klik:
     if not isi:
-        st.warning("Teks masih kosong. Tulis tweet atau pilih salah satu contoh di atas.",
+        st.warning("Teks masih kosong. Tulis postingan atau pilih salah satu contoh di atas.",
                    icon=":material/edit_note:")
     else:
         if len(isi) > MAX_CHAR:
