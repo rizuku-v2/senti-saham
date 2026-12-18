@@ -10,3 +10,15 @@ def test_prediksi_smoke():
     at.button(key="prediksi").click().run(timeout=60)
     assert not at.exception
     assert at.metric, "metric hasil tidak muncul"
+
+
+def test_indonesian_toggle():
+    at = AppTest.from_file("../app.py").run(timeout=60)
+    assert not at.exception
+    at.session_state["lang"] = "id"
+    at.run(timeout=60)
+    assert not at.exception
+    assert at.header[0].value == "Sentimen saham Indonesia"
+    at.button(key="prediksi").click().run(timeout=60)
+    assert not at.exception
+    assert at.warning, "peringatan teks kosong tidak muncul"

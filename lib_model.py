@@ -11,6 +11,8 @@ from pathlib import Path
 import joblib
 import streamlit as st
 
+from lib_i18n import t
+
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "model_sentimen.joblib"
 DATA_PATH = BASE_DIR / "IDSMSA.csv"
@@ -35,10 +37,10 @@ def bundle_atau_stop():
     try:
         return muat_model()
     except FileNotFoundError:
-        st.error("Model not found: model_sentimen.joblib. Put the model file in the app folder.")
+        st.error(t("err_no_model"))
         st.stop()
     except Exception as exc:  # noqa: BLE001 - show as is to the user
-        st.error(f"Could not load the model: {exc}")
+        st.error(t("err_load_model").format(exc=exc))
         st.stop()
 
 

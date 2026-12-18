@@ -1,6 +1,8 @@
-"""Entrypoint: sidebar navigation for Predict, Batch CSV, Live News, Market, Monitor."""
+"""Entrypoint: language switch + sidebar navigation."""
 
 import streamlit as st
+
+from lib_i18n import t
 
 st.set_page_config(
     page_title="Indonesian stock sentiment",
@@ -8,37 +10,45 @@ st.set_page_config(
     layout="centered",
 )
 
+st.sidebar.radio(
+    "Language / Bahasa",
+    ["en", "id"],
+    format_func=lambda c: {"en": "English", "id": "Indonesia"}[c],
+    key="lang",
+    horizontal=True,
+)
+
 page = st.navigation(
     [
         st.Page(
             "app_pages/prediksi.py",
-            title="Predict",
+            title=t("nav_predict"),
             icon=":material/edit_note:",
-            help="Analyze one text: write or paste a post, then see its sentiment and probabilities.",
+            help=t("nav_predict_help"),
         ),
         st.Page(
             "app_pages/batch.py",
-            title="Batch CSV",
+            title=t("nav_batch"),
             icon=":material/table_chart:",
-            help="Analyze many texts at once from a CSV file, with a summary and result download.",
+            help=t("nav_batch_help"),
         ),
         st.Page(
             "app_pages/berita.py",
-            title="Live News",
+            title=t("nav_news"),
             icon=":material/newspaper:",
-            help="Fetch recent market headlines via RSS, translate the global ones, then analyze sentiment.",
+            help=t("nav_news_help"),
         ),
         st.Page(
             "app_pages/market.py",
-            title="Market",
+            title=t("nav_market"),
             icon=":material/candlestick_chart:",
-            help="Jakarta Composite Index (^JKSE) price chart with the latest close and change.",
+            help=t("nav_market_help"),
         ),
         st.Page(
             "app_pages/monitor.py",
-            title="Monitor",
+            title=t("nav_monitor"),
             icon=":material/monitoring:",
-            help="Prediction log overview: counts and distribution from local usage logs.",
+            help=t("nav_monitor_help"),
         ),
     ],
     position="sidebar",

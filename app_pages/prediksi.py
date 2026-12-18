@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from lib_i18n import t
 from lib_model import BADGE, MAX_CHAR, bundle_atau_stop, log_prediction, save_correction, translate_to_id
 
 SAMPLES = {
@@ -10,63 +11,58 @@ SAMPLES = {
     "Neutral": "BCA Expoversary 2024 menawarkan promo suku bunga spesial mulai dari 2,67 persen untuk KPR maupun KKB.",
     "Negative": "Saham turun terus bikin rugi, portofolio merah semua. Kecewa berat sama market hari ini.",
 }
+SAMPLE_LABEL = {"Positive": "pred_pos", "Neutral": "pred_neu", "Negative": "pred_neg"}
 
 bundle = bundle_atau_stop()
 pipeline = bundle["pipeline"]
 classes_info = bundle.get("classes_info", {})
 
-st.header("Indonesian stock sentiment", icon=":material/candlestick_chart:")
-st.caption("LogisticRegression (TF-IDF) - test accuracy 0.767 - F1-macro 0.748 - ROC-AUC OvR 0.907")
+st.header(t("pred_header"), icon=":material/candlestick_chart:")
+st.caption(t("pred_caption"))
 
 with st.container(border=True):
-    st.subheader("Try a sample", icon=":material/touch_app:")
+    st.subheader(t("pred_samples"), icon=":material/touch_app:")
     kol1, kol2, kol3 = st.columns(3)
-    if kol1.button("Positive", key="contoh_pos", icon=":material/sentiment_satisfied:",
-                   width="stretch"):
-        st.session_state["teks"] = SAMPLES["Positive"]
-    if kol2.button("Neutral", key="contoh_net", icon=":material/sentiment_neutral:",
-                   width="stretch"):
-        st.session_state["teks"] = SAMPLES["Neutral"]
-    if kol3.button("Negative", key="contoh_neg", icon=":material/sentiment_dissatisfied:",
-                   width="stretch"):
-        st.session_state["teks"] = SAMPLES["Negative"]
-    st.caption("Samples stay in Indonesian because the model only reads Indonesian. "
-               "Write Indonesian text, or tick the translate box below for English input.")
+    for kol, name, key, ikon in (
+        (kol1, "Positive", "contoh_pos", ":material/sentiment_satisfied:"),
+        (kol2, "Neutral", "contoh_net", ":material/sentiment_neutral:"),
+        (kol3, "Negative", "contoh_neg", ":material/sentiment_dissatisfied:"),
+    ):
+        if kol.button(t(SAMPLE_LABEL[name]), key=key, icon=ikon, width="stretch"):
+            st.session_state["teks"] = SAMPLES[name]
+    st.caption(t("pred_samples_note"))
 
     st.text_area(
-        "Post text",
+        t("pred_label"),
         key="teks",
         height=140,
-        placeholder="Write or paste a post (X, Threads, Stockbit) or a headline about stocks...",
+        placeholder=t("pred_ph"),
     )
     en_on = st.checkbox(
-        "English input? auto-translate",
+        t("pred_en"),
         key="en_translate",
-        help="Machine-translate English text to Indonesian before prediction. Accuracy on translated text is lower.",
+        help=t("pred_en_help"),
     )
-    klik = st.button("Predict sentiment", key="prediksi", type="primary",
+    klik = st.button(t("pred_btn"), key="prediksi", type="primary",
                      icon=":material/auto_awesome:", width="stretch")
 
 isi = (st.session_state.get("teks") or "").strip()
 if klik:
     if not isi:
-        st.warning("Text is still empty. Write a post or pick one of the samples above.",
-                   icon=":material/edit_note:")
+        st.warning(t("pred_empty"), icon=":material/edit_note:")
     else:
         if len(isi) > MAX_CHAR:
             isi = isi[:MAX_CHAR]
-            st.toast(f"Text cut to {MAX_CHAR} characters.")
+            st.toast(t("pred_cut").format(n=MAX_CHAR))
         used = isi
         translated = None
         if en_on:
-            with st.spinner("Translating to Indonesian..."):
+            with st.spinner(t("pred_translating")):
                 try:
                     translated = translate_to_id(isi)
                     used = translated
                 except Exception:  # noqa: BLE001 - network failure, continue on original
-                    st.error("Auto-translate failed (translation service unreachable). "
-                             "Prediction continues on the original text.",
-                             icon=":material/translate:")
+                    st.error(t("pred_tr_fail"), icon=":material/translate:")
         proba = pipeline.predict_proba([used])[0]
         kelas = list(pipeline.classes_)
         idx = int(proba.argmax())
@@ -86,14 +82,13 @@ res = st.session_state.get("pred_result")
 if res:
     teks_badge, warna_badge, ikon_badge = BADGE.get(res["label"], (res["label"], "gray", ""))
     with st.container(border=True):
-        st.subheader("Prediction result", icon=":material/query_stats:")
+        st.subheader(t("pred_result"), icon=":material/query_stats:")
         if res.get("translated"):
             st.write(f"Translation: {res['translated']}")
-            st.caption("Translated from English by machine. The model only reads Indonesian, "
-                       "so accuracy on translated text is lower.")
+            st.caption(t("pred_tr_caption"))
         r1, r2 = st.columns([1, 1], vertical_alignment="center")
         r1.badge(teks_badge, icon=ikon_badge, color=warna_badge)
-        r2.metric("Confidence", f"{res['confidence']:.1%}")
+        r2.metric(t("pred_conf"), f"{res['confidence']:.1%}")
         df = (
             pd.DataFrame({"Class": res["kelas"], "Probability": res["proba"]})
             .sort_values("Probability", ascending=False)
@@ -104,24 +99,24 @@ if res:
             x="Class",
             y="Probability",
             y_label="",
-            alt=f"Probability per class, highest {res['label']} {res['confidence']:.0%}",
+            alt=t("pred_alt").format(label=res["label"], conf=res["confidence"]),
         )
-        st.write("Wrong prediction? Correct it:")
+        st.write(t("pred_fix"))
         f1, f2, f3 = st.columns(3)
         for col, name, key in ((f1, "Positive", "fix_pos"),
                                (f2, "Neutral", "fix_neu"),
                                (f3, "Negative", "fix_neg")):
-            if col.button(name, key=key, width="stretch"):
+            if col.button(t(SAMPLE_LABEL[name]), key=key, width="stretch"):
                 if save_correction(res["teks"], res["label"], name):
-                    st.success(f"Thanks, saved as {name}.", icon=":material/check:")
+                    st.success(t("pred_fix_thanks").format(name=name), icon=":material/check:")
                 else:
-                    st.error("Could not save the correction.", icon=":material/warning:")
+                    st.error(t("pred_fix_fail"), icon=":material/warning:")
 
-with st.expander("Model info", icon=":material/info:"):
-    st.write(f"Model: {bundle.get('model_name', '-')} (multiclass, argmax of predict_proba).")
-    st.write("Training data: IDSMSA (2,630 tweets) + 404 fresh headlines, 3,034 texts labeled Positive/Neutral/Negative.")
-    st.write("IDSMSA test metrics: accuracy 0.767, F1-macro 0.748, ROC-AUC OvR 0.907. Fresh-test F1-macro 0.505 (baseline 0.442).")
+with st.expander(t("pred_info"), icon=":material/info:"):
+    st.write(t("pred_info1").format(m=bundle.get("model_name", "-")))
+    st.write(t("pred_info2"))
+    st.write(t("pred_info3"))
     for nama, arti in classes_info.items():
         st.write(f"- {nama}: {arti}")
 
-st.caption("Built with Streamlit - Model: LogisticRegression (TF-IDF) - Data: IDSMSA")
+st.caption(t("pred_footer"))
