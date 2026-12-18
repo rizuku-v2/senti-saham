@@ -6,16 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from lib_i18n import t
-
-TICKER = "^JKSE"
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def load_jkse(period):
-    """Download JKSE daily prices (cached 1 hour). Raises on failure."""
-    import yfinance as yf
-
-    return yf.download(TICKER, period=period, progress=False, auto_adjust=True)
+from lib_model import load_jkse
 
 
 st.header(t("mkt_header"), icon=":material/candlestick_chart:")

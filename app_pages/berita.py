@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from lib_charts import sentiment_bar
 from lib_i18n import t
 from lib_model import BADGE, bundle_atau_stop, translate_to_id
 
@@ -152,7 +153,7 @@ if out is not None and not out.empty:
         m2.metric("Neutral", int(hitung.get("Neutral", 0)))
         m3.metric("Negative", int(hitung.get("Negative", 0)))
         dist = hitung.reset_index(name="Count").rename(columns={"prediction": "Class"})
-        st.bar_chart(dist, x="Class", y="Count", y_label="", alt=t("news_alt"))
+        st.altair_chart(sentiment_bar(dist, "Class", "Count"), width="stretch")
     for _, r in out.iterrows():
         teks_b, warna_b, ikon_b = BADGE.get(r["prediction"], (r["prediction"], "gray", ""))
         with st.container(border=True):

@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from lib_charts import sentiment_bar
 from lib_i18n import t
 from lib_model import BADGE, MAX_CHAR, bundle_atau_stop, log_prediction, save_correction, translate_to_id
 
@@ -98,13 +99,7 @@ if res:
             .sort_values("Probability", ascending=False)
             .reset_index(drop=True)
         )
-        st.bar_chart(
-            df,
-            x="Class",
-            y="Probability",
-            y_label="",
-            alt=t("pred_alt").format(label=res["label"], conf=res["confidence"]),
-        )
+        st.altair_chart(sentiment_bar(df, "Class", "Probability"), width="stretch")
         st.write(t("pred_fix"))
         f1, f2, f3 = st.columns(3)
         for col, name, key in ((f1, "Positive", "fix_pos"),

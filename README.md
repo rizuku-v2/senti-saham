@@ -6,6 +6,7 @@ Indonesian stock sentiment classifier (Positive / Neutral / Negative) built on T
 
 ## What is inside
 
+- Overview: KPI dashboard with model comparison, training data and a market snapshot.
 - Predict: paste one Indonesian post or headline and get its sentiment with probabilities.
 - Batch CSV: upload a CSV of texts, get a sentiment summary plus a downloadable result file.
 - Live News: fetch fresh ID and global market headlines over RSS, translate the English ones, then score each.

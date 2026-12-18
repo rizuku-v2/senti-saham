@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from pandas.api.types import is_string_dtype
 
+from lib_charts import sentiment_bar
 from lib_i18n import t
 from lib_model import DATA_PATH, bundle_atau_stop
 
@@ -89,7 +90,7 @@ with st.container(border=True):
     m2.metric("Neutral", int(hitung.get("Neutral", 0)))
     m3.metric("Negative", int(hitung.get("Negative", 0)))
     dist = hitung.reset_index(name="Count").rename(columns={"prediction": "Class"})
-    st.bar_chart(dist, x="Class", y="Count", y_label="", alt=t("batch_alt"))
+    st.altair_chart(sentiment_bar(dist, "Class", "Count"), width="stretch")
 
 with st.container(border=True):
     st.subheader(t("batch_results"), icon=":material/list_alt:")

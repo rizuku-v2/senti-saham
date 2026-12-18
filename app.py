@@ -8,7 +8,7 @@ from lib_i18n import t
 st.set_page_config(
     page_title="Indonesian stock sentiment",
     page_icon=":material/candlestick_chart:",
-    layout="centered",
+    layout="wide",
 )
 style_metric_cards(
     background_color="#1E293B",
@@ -29,6 +29,13 @@ st.sidebar.radio(
 
 page = st.navigation(
     [
+        st.Page(
+            "app_pages/overview.py",
+            title=t("nav_overview"),
+            icon=":material/dashboard:",
+            help=t("nav_overview_help"),
+            default=True,
+        ),
         st.Page(
             "app_pages/prediksi.py",
             title=t("nav_predict"),

@@ -19,6 +19,15 @@ DATA_PATH = BASE_DIR / "IDSMSA.csv"
 LOG_PATH = BASE_DIR / "data_log.csv"
 CORRECTION_PATH = BASE_DIR / "data_koreksi.csv"
 MAX_CHAR = 2000
+TICKER = "^JKSE"
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_jkse(period):
+    """Download JKSE daily prices (cached 1 hour). Raises on failure."""
+    import yfinance as yf
+
+    return yf.download(TICKER, period=period, progress=False, auto_adjust=True)
 
 BADGE = {
     "Positive": ("Positive", "green", ":material/trending_up:"),

@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from lib_charts import sentiment_bar
 from lib_i18n import t
 from lib_model import LOG_PATH
 
@@ -33,7 +34,7 @@ m4.metric("Negative", int(hitung.get("Negative", 0)))
 with st.container(border=True):
     st.subheader(t("mon_dist"), icon=":material/summarize:")
     dist = hitung.reset_index(name="Count").rename(columns={"prediksi": "Class"})
-    st.bar_chart(dist, x="Class", y="Count", y_label="", alt=t("mon_alt"))
+    st.altair_chart(sentiment_bar(dist, "Class", "Count"), width="stretch")
 
 with st.container(border=True):
     st.subheader(t("mon_recent"), icon=":material/list_alt:")
