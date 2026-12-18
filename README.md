@@ -2,9 +2,11 @@
 
 Aplikasi Streamlit untuk memprediksi sentimen tweet saham berbahasa Indonesia
 (Positive / Neutral / Negative) memakai model LogisticRegression (TF-IDF)
-yang dilatih dari `IDSMSA.csv` (3.288 tweet).
+skenario gabungan: `IDSMSA.csv` (2.630 tweet latih) + `data_fresh.csv`
+(404 headline latih).
 
-Metrik uji: akurasi 0,781 • F1-macro 0,760 • ROC-AUC OvR 0,911.
+Metrik uji IDSMSA: akurasi 0,767 • F1-macro 0,748 • ROC-AUC OvR 0,907.
+Bukti manfaat data fresh: F1-macro fresh-test 0,442 (baseline) → 0,505 (gabungan).
 
 ## Struktur
 

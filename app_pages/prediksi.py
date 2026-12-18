@@ -16,7 +16,7 @@ pipeline = bundle["pipeline"]
 classes_info = bundle.get("classes_info", {})
 
 st.header("Sentimen saham Indonesia", icon=":material/candlestick_chart:")
-st.caption("LogisticRegression (TF-IDF) • Akurasi uji 0,781 • F1-macro 0,760 • ROC-AUC OvR 0,911")
+st.caption("LogisticRegression (TF-IDF) • Akurasi uji 0,767 • F1-macro 0,748 • ROC-AUC OvR 0,907")
 
 with st.container(border=True):
     st.subheader("Coba contoh", icon=":material/touch_app:")
@@ -75,8 +75,8 @@ if klik:
 
 with st.expander("Info model", icon=":material/info:"):
     st.write(f"Model: {bundle.get('model_name', '-')} (multikelas, argmax predict_proba).")
-    st.write("Data latih: IDSMSA.csv — 3.288 tweet berlabel Positive/Neutral/Negative.")
-    st.write("Metrik uji: akurasi 0,781 • F1-macro 0,760 • ROC-AUC OvR 0,911.")
+    st.write("Data latih: IDSMSA (2.630 tweet) + 404 headline fresh — 3.034 teks berlabel Positive/Neutral/Negative.")
+    st.write("Metrik uji IDSMSA: akurasi 0,767 • F1-macro 0,748 • ROC-AUC OvR 0,907. F1-macro fresh-test 0,505 (baseline 0,442).")
     for nama, arti in classes_info.items():
         st.write(f"- {nama}: {arti}")
 

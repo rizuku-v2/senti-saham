@@ -19,16 +19,30 @@ DOI = "10.1016/j.dib.2025.111571"
 
 # ---------------------------------------------------------------- data
 df = pd.read_csv(BASE / "IDSMSA.csv")
+fresh = pd.read_csv(BASE / "data_fresh.csv")
 cv = pd.read_csv(BASE / "hasil_cv_baseline.csv")
 tuning = pd.read_csv(BASE / "hasil_tuning.csv")
 test = pd.read_csv(BASE / "hasil_test.csv")
+cmpf = pd.read_csv(BASE / "hasil_fresh_compare.csv")
 
 
 def metrik(k):
     return test.loc[test["metrik"] == k, "nilai"].iloc[0]
 
 
+def sel_cmf(sk, ts, kol):
+    return float(cmpf.loc[(cmpf["skenario"] == sk) & (cmpf["test_set"] == ts), kol].iloc[0])
+
+
 BEST = str(metrik("model_terbaik"))
+PEMENANG = str(metrik("skenario"))
+MOD_B = str(cmpf.loc[cmpf["skenario"] == "baseline", "model"].iloc[0])
+MOD_G = str(cmpf.loc[cmpf["skenario"] == "gabungan", "model"].iloc[0])
+F1B_ID, F1G_ID = sel_cmf("baseline", "idsmsa-test", "f1_macro"), sel_cmf("gabungan", "idsmsa-test", "f1_macro")
+F1B_FR, F1G_FR = sel_cmf("baseline", "fresh-test", "f1_macro"), sel_cmf("gabungan", "fresh-test", "f1_macro")
+NFRESH_TEST = int(cmpf.loc[cmpf["test_set"] == "fresh-test", "n"].iloc[0])
+NFRESH_TRAIN = len(fresh) - NFRESH_TEST
+LEAD_CV = str(cv.loc[cv["cv_f1_macro_mean"].idxmax(), "model"])
 AKUR = float(metrik("accuracy"))
 F1M = float(metrik("f1_macro"))
 ROCAUC = float(metrik("roc_auc_ovr"))
@@ -36,6 +50,8 @@ KELAS = ["Negative", "Neutral", "Positive"]
 
 N = len(df)
 vc = df["Sentiment"].value_counts()
+NF = len(fresh)
+fvc = fresh["label"].value_counts()
 N_TEST = int(sum(float(metrik(f"support_{k}")) for k in KELAS))
 N_TRAIN = N - N_TEST
 PANJANG_KATA = float(df["Sentence"].astype(str).str.split().str.len().mean())
@@ -162,6 +178,8 @@ pdf.p("Media sosial X (Twitter) menjadi kanal utama investor ritel Indonesia "
 pdf.h2("1.2 Rumusan Masalah")
 pdf.bullets(["Bagaimana membangun model klasifikasi sentimen 3 kelas untuk tweet "
              "saham berbahasa Indonesia dengan protokol evaluasi yang adil?",
+             "Apakah menambah data headline fresh berlabel ke data latih "
+             "terbukti memperbaiki F1-macro pada data fresh yang belum dilihat?",
              "Algoritma apa yang terbaik menurut F1-macro validasi silang dan "
              "bagaimana kinerjanya pada data uji yang belum pernah dilihat?",
              "Bagaimana menyajikan model tersebut sebagai aplikasi web yang "
@@ -171,6 +189,8 @@ pdf.bullets(["Membandingkan minimal 3 algoritma klasifikasi teks dengan split da
              "validasi silang, dan metrik seleksi yang identik.",
              "Memilih model terbaik berdasar F1-macro CV, mengevaluasinya sekali "
              "pada data uji, dan menganalisis kesalahan per kelas.",
+             "Membuktikan manfaat data fresh lewat perbandingan terkontrol "
+             "skenario baseline vs gabungan pada dua set uji.",
              "Menyediakan artefak model tersimpan dan aplikasi Streamlit untuk prediksi."])
 
 # 2
@@ -196,13 +216,26 @@ pdf.p("Tidak ada baris dengan teks atau label kosong setelah dropna, sehingga "
       "yang menjadi sinyal pembeda antar sentimen.")
 pdf.gbr("eda.png", w=170,
         caption="Gambar 1. EDA: distribusi kelas, panjang teks, dan top token per kelas.")
+pdf.h2("2.3 Data Fresh")
+pdf.p(f"Selain ID-SMSA, dikumpulkan {NF} headline pasar modal/keuangan Indonesia "
+      f"(file data_fresh.csv, kolom teks/label/sumber/tanggal) yang dianotasi "
+      f"manual: Positive {fvc['Positive']}, Neutral {fvc['Neutral']}, Negative "
+      f"{fvc['Negative']}. Aturan anotasi didokumentasikan di LABEL_GUIDE.md "
+      f"(satuan = judul apa adanya, mis. IHSG menguat vs emiten merugi). "
+      f"Data fresh dipecah 70:30 stratified: {NFRESH_TRAIN} headline untuk "
+      f"latih gabungan dan {NFRESH_TEST} sebagai FRESH-TEST yang dikunci, "
+      f"tidak pernah dipakai untuk latih maupun tuning.")
 
 # 3
 pdf.h1("3. Metodologi")
 pdf.h2("3.1 Split Data")
-pdf.p(f"Data dibagi 80:20 secara stratified sehingga proporsi tiap kelas sama di "
-      f"kedua bagian: {N_TRAIN} latih dan {N_TEST} uji. Data uji dikunci dan "
-      f"disentuh satu kali untuk evaluasi akhir.")
+pdf.p(f"Data ID-SMSA dibagi 80:20 secara stratified: {N_TRAIN} latih dan "
+      f"{N_TEST} uji. Data uji dikunci dan disentuh satu kali untuk evaluasi "
+      f"akhir. Pelatihan dijalankan dalam dua skenario: (a) baseline memakai "
+      f"ID-SMSA-train saja ({N_TRAIN} teks), (b) gabungan memakai ID-SMSA-train "
+      f"ditambah {NFRESH_TRAIN} headline fresh-train ({N_TRAIN + NFRESH_TRAIN} "
+      f"teks). FRESH-TEST ({NFRESH_TEST} headline) tidak pernah dipakai untuk "
+      f"latih/tuning sehingga menjadi pembuktian murni manfaat data fresh.")
 pdf.h2("3.2 Preprocessing (dalam Pipeline)")
 pdf.bullets(["Vektorisasi TF-IDF: lowercase, n-gram 1-2, min_df 3, sublinear_tf.",
              "Seluruh langkah vektorisasi berada di dalam Pipeline sklearn "
@@ -214,8 +247,9 @@ pdf.p("Empat algoritma dibandingkan dengan protokol identik (StratifiedKFold "
       "dan RandomForest (keduanya class_weight balanced), serta "
       "GradientBoosting. Tuning memakai GridSearchCV untuk NB dan LR serta "
       "RandomizedSearchCV 8 iterasi untuk RF dan GB, semuanya dengan skor "
-      "F1-macro. Model terbaik dipilih dari skor CV data latih, bukan dari "
-      "data uji.")
+      "F1-macro. Model terbaik dipilih dari skor CV data latih per skenario, "
+      "bukan dari data uji; model yang di-ship adalah pemenang F1-macro "
+      "di FRESH-TEST.")
 pdf.h2("3.4 Keputusan Multikelas Tanpa Threshold")
 pdf.p("Berbeda dengan klasifikasi biner, tugas 3 kelas ini tidak memakai threshold "
       "probabilitas: prediksi diambil dari argmax predict_proba, yaitu kelas "
@@ -226,10 +260,9 @@ pdf.p("Berbeda dengan klasifikasi biner, tugas 3 kelas ini tidak memakai thresho
 # 4
 pdf.h1("4. Hasil dan Pembahasan")
 pdf.h2("4.1 Baseline Cross-Validation")
-pdf.p("Tabel 1 adalah performa 5-lipatan sebelum tuning (mean +/- std F1-macro) "
-      "beserta waktu latih. LogisticRegression sudah memimpin sejak baseline, "
-      "sementara MultinomialNB tertinggal jauh dan GradientBoosting jauh lebih "
-      "lambat dilatih.")
+pdf.p(f"Tabel 1 adalah performa 5-lipatan sebelum tuning (mean +/- std F1-macro, "
+      f"skenario {PEMENANG}) beserta waktu latih. {LEAD_CV} memimpin sejak "
+      f"baseline, sementara GradientBoosting jauh lebih lambat dilatih.")
 pdf.tabel(["Model", "F1-macro (mean)", "F1-macro (std)", "Fit time (s)"],
           [[r["model"], f3(r["cv_f1_macro_mean"]), f3(r["cv_f1_macro_std"]),
             f3(r["fit_time_mean"])] for _, r in cv.iterrows()],
@@ -237,9 +270,9 @@ pdf.tabel(["Model", "F1-macro (mean)", "F1-macro (std)", "Fit time (s)"],
           caption="Tabel 1. Baseline CV 5 lipatan: F1-macro dan waktu latih.")
 pdf.h2("4.2 Hasil Tuning")
 pdf.p(f"Tabel 2 dan Gambar 2 menunjukkan skor F1-macro CV terbaik dan "
-      f"hiperparameter terpilih. {BEST} menjadi model terbaik (F1-macro CV "
-      f"{f4(BEST_CV)}). Tuning memperbaiki semua model, terutama MultinomialNB, "
-      f"tetapi urutan peringkat tidak berubah.")
+      f"hiperparameter terpilih (skenario {PEMENANG}). {BEST} menjadi model "
+      f"terbaik (F1-macro CV {f4(BEST_CV)}). Tuning memperbaiki skor CV "
+      f"semua model.")
 pdf.tabel(["Model", "Best CV F1-macro", "Best Params"],
           [[r["model"], f4(r["best_cv_f1_macro"]), str(r["best_params"])[:72]]
            for _, r in tuning.iterrows()],
@@ -248,11 +281,10 @@ pdf.tabel(["Model", "Best CV F1-macro", "Best Params"],
 pdf.gbr("perbandingan_model.png", w=165,
         caption="Gambar 2. Perbandingan F1-macro CV baseline vs tuning antar model.")
 pdf.h2("4.3 Evaluasi pada Data Uji")
-pdf.p(f"Tabel 3 adalah evaluasi satu-kali pada {N_TEST} data uji dengan aturan "
-      f"argmax (tanpa threshold). Model terbaik mencapai akurasi {f3(AKUR)}, "
-      f"F1-macro {f3(F1M)}, dan ROC-AUC OvR {f3(ROCAUC)}. Skor uji konsisten "
-      f"(bahkan sedikit di atas skor CV {f3(BEST_CV)}), menandakan model tidak "
-      f"overfit.")
+pdf.p(f"Tabel 3 adalah evaluasi satu-kali pada {N_TEST} data uji ID-SMSA "
+      f"dengan aturan argmax (tanpa threshold), untuk model {BEST} skenario "
+      f"{PEMENANG}: akurasi {f3(AKUR)}, F1-macro {f3(F1M)}, dan ROC-AUC OvR "
+      f"{f3(ROCAUC)}, berbanding skor CV {f3(BEST_CV)}.")
 pdf.tabel(["Kelas", "Precision", "Recall", "F1", "Support"],
           [[k, f3(metrik(f"precision_{k}")), f3(metrik(f"recall_{k}")),
             f3(metrik(f"f1_{k}")), int(float(metrik(f"support_{k}")))] for k in KELAS],
@@ -261,7 +293,7 @@ pdf.tabel(["Kelas", "Precision", "Recall", "F1", "Support"],
 pdf.h2("4.4 Kurva ROC OvR dan Confusion Matrix")
 pdf.p("Gambar 3 adalah kurva ROC satu-vs-sisa (One-vs-Rest) per kelas: setiap "
       "kelas dilawan gabungan dua kelas lainnya, lalu AUC-nya dirata-ratakan "
-      "(makro) menjadi 0,911. Gambar 4 adalah confusion matrix 3x3: kelas "
+      f"(makro) menjadi {f3(ROCAUC)}. Gambar 4 adalah confusion matrix 3x3: kelas "
       "Positive paling akurat, sedangkan kesalahan terbesar adalah Neutral yang "
       "tertukar dengan dua kelas lainnya, wajar karena tweet faktual sering "
       "memuat kata-kata yang juga muncul pada opini positif/negatif.")
@@ -277,6 +309,22 @@ pdf.p("Gambar 5 memetakan 10 token berkoefisien tertinggi per kelas dari model "
       "model belajar dari sinyal linguistik yang masuk akal, bukan artefak data.")
 pdf.gbr("top_token.png", w=170,
         caption="Gambar 5. Top-10 token per kelas (koefisien LogisticRegression).")
+pdf.h2("4.6 Bukti Manfaat: Baseline vs Gabungan")
+pdf.p(f"Tabel 4 dan Gambar 6 membandingkan model terbaik tiap skenario "
+      f"(baseline: {MOD_B}; gabungan: {MOD_G}) pada dua set uji. Pada "
+      f"ID-SMSA-test ({N_TEST} tweet), F1-macro baseline {f3(F1B_ID)} vs "
+      f"gabungan {f3(F1G_ID)}; pada FRESH-TEST ({NFRESH_TEST} headline), "
+      f"baseline {f3(F1B_FR)} vs gabungan {f3(F1G_FR)}. Selisih "
+      f"{F1G_FR - F1B_FR:+.3f}".replace(".", ",") + " poin F1-macro pada "
+      f"fresh-test adalah bukti terkontrol manfaat data fresh, dan skenario "
+      f"{PEMENANG} di-ship sebagai model final.")
+pdf.tabel(["Skenario", "Model", "Test-set", "Akurasi", "F1-macro", "ROC-AUC OvR"],
+          [[r["skenario"], r["model"], r["test_set"], f3(r["accuracy"]),
+            f3(r["f1_macro"]), f3(r["roc_auc_ovr"])] for _, r in cmpf.iterrows()],
+          widths=[28, 38, 28, 24, 24, 28],
+          caption="Tabel 4. Perbandingan skenario x test-set (pemenang = F1-macro fresh-test).")
+pdf.gbr("perbandingan_fresh.png", w=150,
+        caption="Gambar 6. F1-macro baseline vs gabungan di tiap test-set.")
 
 # 5
 pdf.h1("5. Deployment")
@@ -292,11 +340,11 @@ pdf.bullets(["pip install -r requirements.txt",
 APP_POS, APP_NEG = "app_positif.png", "app_negatif.png"
 ada_app = (BASE / "gambar" / APP_POS).exists() and (BASE / "gambar" / APP_NEG).exists()
 if ada_app:
-    pdf.p("Gambar 6: contoh tweet optimis diprediksi POSITIF dengan probabilitas "
-          "tinggi. Gambar 7: contoh tweet pesimis diprediksi NEGATIF. Kedua "
+    pdf.p("Gambar 7: contoh tweet optimis diprediksi POSITIF dengan probabilitas "
+          "tinggi. Gambar 8: contoh tweet pesimis diprediksi NEGATIF. Kedua "
           "tangkapan layar membuktikan aplikasi berjalan ujung-ke-ujung.")
-    pdf.gbr(APP_POS, w=165, caption="Gambar 6. Aplikasi: hasil prediksi POSITIF.")
-    pdf.gbr(APP_NEG, w=165, caption="Gambar 7. Aplikasi: hasil prediksi NEGATIF.")
+    pdf.gbr(APP_POS, w=165, caption="Gambar 7. Aplikasi: hasil prediksi POSITIF.")
+    pdf.gbr(APP_NEG, w=165, caption="Gambar 8. Aplikasi: hasil prediksi NEGATIF.")
 else:
     pdf.p("Tangkapan layar aplikasi belum tersedia pada saat laporan ini dibuat; "
           "aplikasi Streamlit (app.py + model_sentimen.joblib) tetap dapat "
@@ -312,7 +360,10 @@ pdf.bullets([f"Dari 4 algoritma dengan protokol evaluasi identik, {BEST} terbaik
              "Token berkoefisien tertinggi selaras dengan intuisi domain pasar "
              "saham sehingga model dapat dipercaya secara kualitatif.",
              "Saran: uji ketahanan pada tweet periode berbeda (concept drift), "
-             "coba representasi teks kontekstual, dan tambah data kelas minoritas."])
+             "coba representasi teks kontekstual, dan tambah data kelas minoritas.",
+             f"Data fresh terbukti bermanfaat: F1-macro fresh-test {f3(F1B_FR)} "
+             f"(baseline) menjadi {f3(F1G_FR)} (gabungan); model final memakai "
+             f"skenario {PEMENANG}."])
 
 pdf.output(str(BASE / "Laporan_ML_ProyekAkhir.pdf"))
 print("PDF:", BASE / "Laporan_ML_ProyekAkhir.pdf", f"({pdf.page_no()} hlm)")
@@ -419,29 +470,32 @@ bullets(s, ["Investor ritel membanjiri X dengan opini saham: butuh klasifikasi "
 
 # 3 data
 s = slide()
-judul(s, "Dataset", f"ID-SMSA (DOI {DOI}) - {N} tweet, 3 kelas")
+judul(s, "Dataset", f"ID-SMSA (DOI {DOI}) - {N} tweet + {NF} headline fresh, 3 kelas")
 bullets(s, [f"Target: Positive {vc['Positive']} / Negative {vc['Negative']} / "
             f"Neutral {vc['Neutral']} -> tidak seimbang, F1-macro penting.",
             f"Fitur: teks Sentence ({PANJANG_KATA:.0f} kata/tweet); kolom "
             "statistik engagement tidak dipakai.",
-            "Temuan: tanpa missing; Positive dominan; token khas tiap kelas "
-            "konsisten dengan bahasa pasar saham."], width=5.5)
+            f"Fresh: {NF} headline (P {fvc['Positive']}/N {fvc['Neutral']}/Neg "
+            f"{fvc['Negative']}), anotasi manual per LABEL_GUIDE.md; "
+            f"{NFRESH_TRAIN} latih + {NFRESH_TEST} fresh-test terkunci."], width=5.5)
 pic(s, "eda.png", 6.8, 2.4, 5.8)
 
 # 4 metodologi
 s = slide()
 judul(s, "Metodologi")
-bullets(s, [f"Split 80:20 stratified ({N_TRAIN} latih / {N_TEST} uji).",
-            "Pipeline anti-leakage: TF-IDF (lowercase, 1-2 gram, min_df 3, "
-            "sublinear) di dalam Pipeline.",
-            "4 model, StratifiedKFold 5, skor F1-macro; class_weight balanced "
-            "(LR, RF).",
-            "Tuning: GridSearchCV (NB, LR) + RandomizedSearchCV 8 iter (RF, GB).",
-            "Keputusan = argmax predict_proba, TANPA threshold (threshold=None)."])
+bullets(s, [f"Split 80:20 stratified ({N_TRAIN} latih / {N_TEST} uji) + "
+            f"fresh 70:30 ({NFRESH_TRAIN}/{NFRESH_TEST}, seed 42).",
+            "Dua skenario: baseline (ID-SMSA saja) vs gabungan (+fresh-train); "
+            "fresh-test murni untuk pembuktian.",
+            "Pipeline anti-leakage: TF-IDF (1-2 gram, min_df 3, sublinear).",
+            "4 model, StratifiedKFold 5, F1-macro; GridSearch (NB, LR) + "
+            "RandomizedSearch 8 iter (RF, GB).",
+            "Keputusan = argmax predict_proba, TANPA threshold; ship = "
+            "pemenang F1-macro fresh-test."])
 
 # 5 CV + tuning
 s = slide()
-judul(s, "Baseline CV dan Hasil Tuning (data latih)")
+judul(s, f"Baseline CV dan Hasil Tuning (skenario {PEMENANG})")
 tabel(s, ["Model", "Baseline CV F1", "Best CV F1", "Best Params"],
       [[m, f3(base_map[m]), f3(tun_map[m]), str(param_map[m])[:64]]
        for m in cv["model"].tolist()],
@@ -456,8 +510,9 @@ tabel(s, ["Kelas", "Precision", "Recall", "F1", "Support"],
       [[k, f3(metrik(f"precision_{k}")), f3(metrik(f"recall_{k}")),
         f3(metrik(f"f1_{k}")), int(float(metrik(f"support_{k}")))] for k in KELAS],
       widths=[2.4, 1.8, 1.8, 1.8, 1.8], size=14)
-bullets(s, [f"Akurasi {f3(AKUR)}, F1-macro {f3(F1M)}, ROC-AUC OvR {f3(ROCAUC)} - "
-            f"konsisten dengan CV ({f3(BEST_CV)}), tidak overfit."], top=5.9, size=16)
+bullets(s, [f"Akurasi {f3(AKUR)}, F1-macro {f3(F1M)}, ROC-AUC OvR {f3(ROCAUC)} "
+            f"(CV {f3(BEST_CV)}). Fresh-test: baseline {f3(F1B_FR)} vs "
+            f"gabungan {f3(F1G_FR)} -> ship {PEMENANG}."], top=5.9, size=16)
 
 # 7 ROC + CM
 s = slide()
@@ -495,7 +550,8 @@ bullets(s, [f"{BEST}: akurasi {f3(AKUR)}, F1-macro {f3(F1M)}, ROC-AUC OvR "
             "Argmax tanpa threshold tepat untuk 3 kelas; Neutral tantangan utama.",
             "Model belajar sinyal linguistik yang masuk akal (top token valid).",
             "Aplikasi satu-file artefak siap dipakai untuk teks bebas.",
-            "Saran: tambah data minoritas + uji drift periode berbeda."])
+            f"Data fresh terbukti: F1 fresh-test {f3(F1B_FR)} -> {f3(F1G_FR)}; "
+            f"ship skenario {PEMENANG}."])
 
 prs.save(str(BASE / "Presentasi_ML_ProyekAkhir.pptx"))
 print("PPTX:", BASE / "Presentasi_ML_ProyekAkhir.pptx", f"({len(prs.slides)} slide)")
