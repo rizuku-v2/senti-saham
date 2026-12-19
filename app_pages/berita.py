@@ -57,10 +57,8 @@ def fetch_feed(url):
 
 def load_source(url, source, lang):
     rows = fetch_feed(url)
-    for r in rows:
-        r["source"] = source
-        r["lang"] = lang
-    return rows
+    return [{"title": r["title"], "link": r["link"], "source": source, "lang": lang}
+            for r in rows]
 
 
 def load_group(feeds, lang):

@@ -188,3 +188,56 @@ adalah langkah berikutnya yang masuk akal.
 2. python latih_scale.py (menulis hasil_scale_compare.csv).
 3. IndoBERT mikro: python _scale_tmp/indobert_micro.py (butuh torch dan
    transformers lokal, TIDAK masuk requirements).
+
+## 13. Delta dataset (19 Des 2026, percobaan kedua)
+
+Waktu browsing dibatasi 30 menit. Metode: HuggingFace datasets search
+API (kueri indonesian sentiment, indonesia sentiment, sentimen
+indonesia, saham sentiment, SmSA, stock sentiment indonesia, indonesian
+review sentiment, urut lastModified terbaru) plus pencarian web.
+Fokus: dataset sentimen Indonesia 3 kelas berlabel yang RILIS atau
+UPDATE setelah pencarian bagian 2 (19 Des 2026) atau yang terlewat,
+plus cek ulang lisensi carant-ai. Kriteria lolos tetap: lisensi jelas
+dan mengizinkan riset, label 3 kelas anotasi manusia, bukan turunan
+SmSA murni, bukan sintetis templat atau label mesin, total lolos
+minimal 30.000 baris.
+
+Hasil API: TIDAK ADA dataset yang rilis atau update setelah 19 Des 2026.
+lastModified terbaru yang terlihat adalah 30 Nov 2026 (cermin
+e-commerce, lihat baris 8 di bawah) dan 7 Nov 2026 (pariwisata).
+Semua kandidat di bawah ini bertanggal sebelum pencarian bagian 2,
+jadi statusnya adalah yang terlewat, bukan rilisan baru.
+
+| No | Kandidat | Ukuran | Lisensi | Keputusan dan bukti |
+|---|---|---|---|---|
+| 1 | carant-ai/indonesian_sentiment_dataset, https://huggingface.co/datasets/carant-ai/indonesian_sentiment_dataset | 1.030.393 | TETAP TANPA LISENSI (cardData dan tags API per 19 Des 2026 tidak mencantumkan lisensi, lastModified 23 Apr 2024 tidak berubah) | DITOLAK: status sama seperti bagian 2, agregator tanpa kurasi |
+| 2 | will702/mendeley-indonesian-stock-sentiment, https://huggingface.co/datasets/will702/mendeley-indonesian-stock-sentiment | sekitar 3.290 tweet | CC-BY-4.0 | DITOLAK: ini IDSMSA itu sendiri (sumber Mendeley tn4vzs8tdw V3, file IDSMSA.csv), duplikat data domain yang sudah dipakai penuh, bukan data baru |
+| 3 | sepidmnorozy/Indonesian_sentiment, https://huggingface.co/datasets/sepidmnorozy/Indonesian_sentiment | latih 7.926 (cek langsung) | TIDAK ADA (cardData null, tanpa README) | DITOLAK: label BINER 0/1 (5129 lawan 2797), bukan 3 kelas; tanpa lisensi; teks ulasan kuliner Bandung mirip SmSA |
+| 4 | KidzRizal/twitter-sentiment-analysis, https://huggingface.co/datasets/KidzRizal/twitter-sentiment-analysis | 10.038 tweet | CC-BY-NC-SA-4.0 (nonkomersial, restriktif) | DITOLAK: label dibuat model IndoBERT fine-tuned menurut README (label mesin, bukan anotasi manusia); domain politik Prabowo, bukan saham; kecil |
+| 5 | KidzRizal/twitter-sentiment-indonesian-president, https://huggingface.co/datasets/KidzRizal/twitter-sentiment-indonesian-president | 10.038 | Apache-2.0 | DITOLAK: TANPA kolom label (hanya original_tweet dan processed_tweet), tidak berlabel |
+| 6 | clapAI/MultiLingualSentiment, https://huggingface.co/datasets/clapAI/MultiLingualSentiment | total 3,9 juta multibahasa, subset Indonesia 12.536 (tabel README) | Apache-2.0 | DITOLAK: subset Indonesia kecil 12.536; agregator 16 bahasa tanpa provenance per baris; risiko duplikat SmSA yang sudah dipakai penuh |
+| 7 | kornwtp/smsa-ind-classification (plus cermin puttatidam dan suwaimyo), https://huggingface.co/datasets/kornwtp/smsa-ind-classification | 11.000/1.260/500 | MIT | DITOLAK: turunan SmSA murni (split identik 11000/1260/500), SmSA sudah dipakai penuh di bagian 2 |
+| 8 | jakisjis, rakaacademy, Azzamwsa233, zhiaa, Archeleus, joyadriansyah, Frenethicc (semua e-commerce-sentiment-bahasa-indonesia) | belasan ribu per cermin | klaim MIT | DITOLAK: cermin dari dataset yang sama dengan AIbnuHibban/ilhamangga yang sudah ditolak di bagian 2 (seimbang sempurna, indikasi sintetis templat) |
+| 9 | intanm, Tunaaaasaaaaa, sovrncrypt (semua indonesian-financial-sentiment-analysis) | intanm: latih 1.322 + uji 652 = 1.974 (cek langsung) | TIDAK ADA (cardData null) | DITOLAK: tanpa lisensi dan kecil; tiga repo tampak saling salin tanpa provenance anotasi |
+| 10 | Expanic/SENTIMEN_ANALISIS_EKONOMI_INDONESIA_2026_Q1, https://huggingface.co/datasets/Expanic/SENTIMEN_ANALISIS_EKONOMI_INDONESIA_2026_Q1 | 3.376 artikel (cek langsung) | TIDAK ADA | DITOLAK tiga alasan: tanpa lisensi; label AI (kolom ai_confidence); timpang ekstrem NETRAL 3080 dari 3376 (91 persen) |
+| 11 | SEACrowd/id_sentiment_analysis, https://huggingface.co/datasets/SEACrowd/id_sentiment_analysis | tidak diukur | license unknown (API) | DITOLAK: lisensi tidak diketahui |
+| 12 | Malvintnw/Indonesian_Tourism..., Hadisawara/indonesian-coffee-sentiment-reviews, dwisaji/telecom, Firmawan, Husin23, adamtriwibowo | n kecil atau kosong | bervariasi | DITOLAK: Malvintnw berisi CSV kualitas udara plus app.py (bukan dataset sentimen); Hadisawara tanpa file data; sisanya di bawah 1K sampai kecil dan non domain |
+
+Pencarian web (dataset sentimen Indonesia 3 kelas site huggingface)
+tidak menemukan kandidat baru: hanya NusaX, carant-ai, googleplay,
+dan SEACrowd yang semuanya sudah dinilai di bagian 2 atau di atas.
+
+Total LOLOS: 0 dataset, 0 baris. Syarat latih cepat (minimal 1 lolos
+dan total minimal 30.000) TIDAK terpenuhi, maka TIDAK ada unduhan,
+TIDAK ada latih LR, TIDAK ada data_scale2.csv. Percobaan delta STOP
+di tahap seleksi sesuai kontrak.
+
+Verdict: plafon data memang sextaria. Pencarian delta 19 Des 2026
+menemukan nol dataset baru yang lolos kriteria, dan kandidat terlewat
+yang paling relevan domain (mendeley stock sentiment) ternyata adalah
+IDSMSA itu sendiri yang sudah dipakai. Domain saham Indonesia per hari
+ini hanya punya IDSMSA 3.288 tweet dan data_fresh 578 headline sebagai
+data berlabel terverifikasi; tidak ada korpus puluhan ribu. Rekomendasi
+tetap seperti bagian 10: produksi bertahan di model gabungan, dan jalan
+maju yang realistis adalah anotasi manual data domain baru (headline
+pasar, tweet saham, konten Stockbit), bukan berburu dataset umum.

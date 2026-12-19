@@ -55,6 +55,20 @@ UI components: Streamlit plus streamlit-extras. Widget patterns checked against
 the Streamlit cheat sheet by daniellewisdl. Map tiles (c) OpenStreetMap
 contributors, ODbL (see `buat_peta.py`).
 
+## Disclaimer
+
+This app reads public opinion, not company value. The model scores sentiment in Indonesian tweets and headlines. It does not read financial statements, does not track cash flow or valuation, and does not know your portfolio. Sentiment is not investment advice. Social media can be gamed: buzzers, bots, and coordinated campaigns can flood a ticker with hype or fear that looks like real crowd mood. Accuracy is limited. Fresh headline tests score F1-macro 0.459 to 0.505, and the ID-SMSA tweet test scores 0.748, so roughly one in four calls is wrong even in the best case. Use the output as one rough signal next to your own research. Money decisions stay your responsibility. Talk to a licensed advisor before you buy or sell.
+
+## Dataset attribution
+
+- [ID-SMSA tweets](https://github.com/rhiosutoyo/ID-SMSA-Indonesian-stock-market-dataset-for-sentiment-analysis): 3,288 labeled stock tweets, the main training data.
+- [ID-SMSA paper](https://doi.org/10.1016/j.dib.2025.111571): data article to cite for the dataset.
+- [IndoNLU SmSA](https://github.com/indobenchmark/indonlu/tree/master/dataset/smsa_doc-sentiment-prosa): general sentiment reviews tried in the 35k scale run (not shipped).
+- [id-review-gen](https://huggingface.co/datasets/jakartaresearch/id-review-gen): colloquial app and product reviews sampled for the scale run (not shipped).
+- [Detik Finance RSS](https://finance.detik.com/rss): fresh headline source for data_fresh.csv.
+- [CNBC Indonesia market RSS](https://www.cnbcindonesia.com/market/rss): fresh headline source for data_fresh.csv.
+- [Antara ekonomi RSS](https://www.antaranews.com/rss/ekonomi): fresh headline source for data_fresh.csv.
+
 ## License
 
 MIT, see `LICENSE`.

@@ -59,6 +59,10 @@ PANJANG_KAR = float(df["Sentence"].astype(str).str.len().mean())
 BEST_CV = float(tuning.loc[tuning["model"] == BEST, "best_cv_f1_macro"].iloc[0])
 
 
+def f1(x):
+    return f"{float(x):.1f}".replace(".", ",")
+
+
 def f3(x):
     return f"{float(x):.3f}".replace(".", ",")
 
@@ -197,14 +201,14 @@ pdf.bullets(["Membandingkan minimal 3 algoritma klasifikasi teks dengan split da
 pdf.h1("2. Tinjauan Data")
 pdf.p(f"Dataset yang dipakai adalah ID-SMSA (Indonesian Stock Market Sentiment "
       f"Analysis, DOI {DOI}) sebanyak {N} tweet berlabel sentimen. Distribusi kelas "
-      f"tidak seimbang: Positive {vc['Positive']} ({vc['Positive'] / N * 100:.1f}%), "
-      f"Negative {vc['Negative']} ({vc['Negative'] / N * 100:.1f}%), dan Neutral "
-      f"{vc['Neutral']} ({vc['Neutral'] / N * 100:.1f}%). Karena itu akurasi saja "
+      f"tidak seimbang: Positive {vc['Positive']} ({f1(vc['Positive'] / N * 100)}%), "
+      f"Negative {vc['Negative']} ({f1(vc['Negative'] / N * 100)}%), dan Neutral "
+      f"{vc['Neutral']} ({f1(vc['Neutral'] / N * 100)}%). Karena itu akurasi saja "
       f"tidak cukup dan F1-macro yang merata-ratakan skor ketiga kelas menjadi "
       f"metrik utama.")
 pdf.h2("2.1 Fitur")
 pdf.bullets(["Teks (1): kolom Sentence berisi cuitan berbahasa Indonesia, rata-rata "
-             f"{PANJANG_KATA:.1f} kata ({PANJANG_KAR:.0f} karakter) per tweet.",
+             f"{f1(PANJANG_KATA)} kata ({PANJANG_KAR:.0f} karakter) per tweet.",
              "Target (1): kolom Sentiment dengan 3 kelas: Positive, Neutral, Negative.",
              "Kolom lain (tanggal, jumlah quote/reply/retweet/favorite, terjemahan "
              "Inggris) tidak dipakai sebagai fitur; model murni berbasis teks."])

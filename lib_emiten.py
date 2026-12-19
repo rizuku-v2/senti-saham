@@ -17,9 +17,7 @@ EMITEN = {
 
 _PATTERNS = {}
 for _kode, _kws in EMITEN.items():
-    _parts = []
-    for _kw in _kws:
-        _parts.append(r"\b" + re.escape(_kw) + r"\b" if len(_kw) <= 4 else re.escape(_kw))
+    _parts = [r"\b" + re.escape(_kw) + r"\b" for _kw in _kws]
     _PATTERNS[_kode] = re.compile("|".join(_parts))
 
 

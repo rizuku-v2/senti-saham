@@ -75,4 +75,5 @@ st.sidebar.markdown(
     "(https://github.com/rizuku-v2/senti-saham)"
 )
 st.sidebar.caption(t("nav_star"))
+st.sidebar.caption(t("disclaimer_short"))
 page.run()

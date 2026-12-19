@@ -458,3 +458,166 @@ def test_monitor_missing_tanggal_col(_log_swap):
     at = _go("app_pages/monitor.py", timeout=180)
     assert not at.exception
     assert at.info
+
+def test_news_mixed_ok_dead_dedup_mock():
+    """2 OK plus 1 mati plus duplikat antar feed: dedup, jalan, sebut yang mati."""
+    import feedparser
+
+    feeds = {
+        "cnbcindonesia": [
+            {"title": "Saham BBCA naik tinggi", "link": "http://x/a"},
+            {"title": "IHSG menguat didorong investor asing", "link": "http://x/b"},
+        ],
+        "liputan6": [
+            {"title": "IHSG menguat didorong investor asing", "link": "http://x/b"},
+            {"title": "Saham emiten perbankan naik hari ini", "link": "http://x/c"},
+        ],
+        "republika": [{"title": "IHSG BEI menguat tipis", "link": "http://x/d"}],
+        "okezone": [{"title": "Rupiah menguat, saham bank naik", "link": "http://x/e"}],
+    }
+
+    def fake_parse(url, agent=None):
+        if "tempo" in url:
+            raise Exception("connection reset")
+        for host, entries in feeds.items():
+            if host in url:
+                return _feed(entries)
+        raise AssertionError(f"feed tak dikenal: {url}")
+
+    with patch.object(feedparser, "parse", side_effect=fake_parse):
+        at = _go("app_pages/berita.py")
+        at.button(key="berita_refresh").click().run(timeout=300)
+        assert not at.exception
+        rows = at.session_state["berita_rows"]
+        assert len(rows) == 5, f"harap A,B,C,D,E, dapat {len(rows)}"
+        assert len({r["link"] for r in rows}) == 5, "duplikat antar feed lolos"
+        assert any("Tempo Bisnis" in w.value for w in at.warning), "feed mati tak disebut"
+        assert any("5 headlines ready" in c.value for c in at.caption)
+
+
+def test_news_both_requests_eight_feeds_mock():
+    """Sumber gabungan meminta 8 feed berbeda lalu dedup per judul plus tautan."""
+    import feedparser
+
+    seen_urls = []
+
+    def fake_parse(url, agent=None):
+        seen_urls.append(url)
+        host = url.split("/")[2].replace(".", "_")
+        if "cnbcindonesia" in url or "tempo" in url or "liputan6" in url \
+                or "republika" in url or "okezone" in url:
+            return _feed([{"title": f"Saham emiten {host} naik hari ini",
+                            "link": f"http://x/{host}"}])
+        return _feed([{"title": f"Stocks rally as Wall Street banks gain {host}",
+                        "link": f"http://x/{host}"}])
+
+    with patch.object(feedparser, "parse", side_effect=fake_parse):
+        at = _go("app_pages/berita.py")
+        at.segmented_control(key="news_source").set_value("both").run(timeout=120)
+        at.button(key="berita_refresh").click().run(timeout=300)
+        assert not at.exception
+        assert len(set(seen_urls)) == 8, f"harap 8 feed, dapat {len(set(seen_urls))}"
+        assert len(at.session_state["berita_rows"]) == 8
+        assert any("8 headlines ready" in c.value for c in at.caption)
+
+
+def test_news_double_refresh_stable_mock():
+    """Regresi: refresh ulang tidak menggandakan baris dan sumber tetap benar."""
+    import feedparser
+
+    entries = [
+        {"title": "Saham BBCA naik tinggi", "link": "http://x/1"},
+        {"title": "IHSG menguat didorong investor asing", "link": "http://x/2"},
+    ]
+    with patch.object(feedparser, "parse", return_value=_feed(entries)):
+        at = _go("app_pages/berita.py")
+        at.button(key="berita_refresh").click().run(timeout=300)
+        first = [dict(r) for r in at.session_state["berita_rows"]]
+        at.button(key="berita_refresh").click().run(timeout=300)
+        assert not at.exception
+        second = at.session_state["berita_rows"]
+        assert [dict(r) for r in second] == first, "hasil refresh kedua berubah"
+        assert {r["source"] for r in second} == {"CNBC Indonesia Market"}
+        assert {r["lang"] for r in second} == {"id"}
+
+
+def test_news_id_flow_indonesian_mock():
+    """Alur berita bahasa Indonesia: muat lalu analisis sampai unduh."""
+    import feedparser
+
+    entries = [
+        {"title": "Saham BBCA naik tinggi", "link": "http://x/1"},
+        {"title": "IHSG menguat didorong investor asing", "link": "http://x/2"},
+    ]
+    with patch.object(feedparser, "parse", return_value=_feed(entries)):
+        at = _go("app_pages/berita.py", lang="id")
+        assert at.header[0].value == "Berita live"
+        at.button(key="berita_refresh").click().run(timeout=300)
+        assert not at.exception
+        assert any("headline siap" in c.value for c in at.caption)
+        at.button(key="berita_run").click().run(timeout=300)
+        assert not at.exception
+        assert sum(int(m.value) for m in at.metric) == 2
+        assert at.download_button, "tombol unduh tidak muncul"
+
+
+def test_batch_emiten_breakdown_shows():
+    """Batch berisi ticker: ringkasan per emiten tampil dengan BBCA dan TLKM."""
+    from lib_emiten import breakdown
+
+    at = _go("app_pages/batch.py")
+    at.file_uploader(key="batch_file").set_value([(
+        "emiten.csv",
+        'teks\n"Saham BBCA naik tinggi, BCA cuan besar"\n"Telkom TLKM turun, rugi"\n"Cuaca cerah hari ini"\n'.encode(),
+        "text/csv",
+    )]).run(timeout=120)
+    at.button(key="batch_run").click().run(timeout=300)
+    assert not at.exception
+    assert sum(int(m.value) for m in at.metric) == 3
+    bd = breakdown(at.session_state["batch_hasil"], "text", "prediction")
+    assert set(bd["emiten"]) == {"BBCA", "TLKM"}
+    assert any(s.value == "Per emiten" for s in at.subheader), "bagian emiten hilang"
+
+
+def test_monitor_single_day_needs_more_days(_log_swap):
+    """Log 1 hari: info butuh 2+ hari tampil, metrik distribusi tetap ada."""
+    _log_swap.write_text("tanggal,halaman,prediksi,confidence\n"
+                         "2026-12-19T10:00:00,predict,Positive,0.8\n"
+                         "2026-12-19T11:00:00,predict,Negative,0.7\n", encoding="utf-8")
+    at = _go("app_pages/monitor.py", timeout=180)
+    assert not at.exception
+    assert any("2+" in i.value for i in at.info), "info butuh 2+ hari hilang"
+    assert {m.label: m.value for m in at.metric}.get("Total") == "2"
+
+
+def test_monitor_multi_day_no_need_days(_log_swap):
+    """Log 3 hari: tren tampil tanpa info butuh hari tambahan."""
+    _log_swap.write_text("tanggal,halaman,prediksi,confidence\n"
+                         "2026-12-10T10:00:00,predict,Positive,0.8\n"
+                         "2026-12-11T10:00:00,predict,Negative,0.7\n"
+                         "2026-12-12T10:00:00,predict,Positive,0.9\n", encoding="utf-8")
+    with patch.object(lib_model, "load_jkse", side_effect=Exception("offline")):
+        at = _go("app_pages/monitor.py", timeout=180)
+        assert not at.exception
+        assert not any("2+" in i.value for i in at.info), "info 2+ hari tak perlu muncul"
+        assert {m.label: m.value for m in at.metric}.get("Total") == "3"
+
+
+def test_help_texts_nonempty_both_langs():
+    """Semua help tooltip terisi di EN dan ID."""
+    from lib_i18n import STR
+
+    keys = ["nav_predict_help", "nav_batch_help", "nav_news_help", "nav_market_help",
+            "nav_monitor_help", "nav_overview_help", "pred_en_help", "batch_file_help",
+            "batch_max_help", "news_source_help", "news_filter_help", "mkt_period_help"]
+    for key in keys:
+        for lang in ("en", "id"):
+            assert STR[lang].get(key), f"help kosong: {key} [{lang}]"
+
+
+def test_emiten_no_substring_false_positive():
+    """Regresi: kata turunan tak boleh menandai emiten, nama asli tetap kena."""
+    from lib_emiten import tag_emiten
+
+    assert tag_emiten("kemandirian finansial penting bagi investor") == []
+    assert tag_emiten("Bank Mandiri dan BRI kompak menguat") == ["BBRI", "BMRI"]

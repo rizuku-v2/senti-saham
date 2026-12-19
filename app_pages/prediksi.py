@@ -118,6 +118,9 @@ with st.expander(t("pred_info"), icon=":material/info:"):
     for nama, arti in classes_info.items():
         st.write(f"- {nama}: {arti}")
 
+with st.expander(t("disclaimer_title"), key="disclaimer_exp", icon=":material/warning:"):
+    st.write(t("disclaimer_full"))
+
 with st.expander(t("pred_api"), icon=":material/api:"):
     st.caption(t("pred_api_cap"))
     st.code('curl -X POST http://localhost:8000/predict '

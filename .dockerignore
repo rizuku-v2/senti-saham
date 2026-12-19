@@ -1,0 +1,11 @@
+.git/
+_scale_tmp/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.log
+data_log.csv
+data_koreksi.csv
+gambar/shot_*.png
+gambar/dbg_*.png

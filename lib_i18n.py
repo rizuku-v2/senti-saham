@@ -139,6 +139,9 @@ STR = {
         "mon_need_days": "Need logs from 2+ different days for a trend. Predictions you make are logged automatically.",
         "em_header": "Per emiten",
         "em_none": "No tracked tickers mentioned (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO).",
+        "disclaimer_title": "Disclaimer: read this first",
+        "disclaimer_full": "This app reads public opinion, not company value. The model scores sentiment in Indonesian tweets and headlines. It does not read financial statements, does not track cash flow or valuation, and does not know your portfolio. Sentiment is not investment advice. Social media can be gamed: buzzers, bots, and coordinated campaigns can flood a ticker with hype or fear that looks like real crowd mood. Accuracy is limited. Fresh headline tests score F1-macro 0.459 to 0.505, and the ID-SMSA tweet test scores 0.748, so roughly one in four calls is wrong even in the best case. Use the output as one rough signal next to your own research. Money decisions stay your responsibility. Talk to a licensed advisor before you buy or sell.",
+        "disclaimer_short": "Opinion signal only, not investment advice: buzzer noise and model errors exist, so your money stays your call.",
     },
     "id": {
         "nav_predict": "Prediksi",
@@ -276,6 +279,9 @@ STR = {
         "mon_need_days": "Butuh log dari 2+ hari berbeda untuk tren. Prediksi yang kamu buat tercatat otomatis.",
         "em_header": "Per emiten",
         "em_none": "Tidak ada ticker terpantau disebut (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO).",
+        "disclaimer_title": "Disclaimer: baca ini dulu",
+        "disclaimer_full": "Aplikasi ini membaca opini publik, bukan nilai perusahaan. Model menilai sentimen tweet dan headline berbahasa Indonesia. Ia tidak membaca laporan keuangan, tidak menghitung arus kas atau valuasi, dan tidak tahu isi portofoliomu. Sentimen bukan saran investasi. Opini di media sosial bisa dimainkan: buzzer, bot, dan kampanye terkoordinasi bisa membanjiri satu saham dengan euforia atau ketakutan palsu yang terlihat seperti suara publik asli. Akurasinya terbatas. Uji headline fresh mencatat F1-macro 0,459 sampai 0,505, dan uji tweet ID-SMSA 0,748, artinya sekitar satu dari empat prediksi bisa salah bahkan pada kondisi terbaik. Perlakukan output sebagai satu sinyal kasar di samping risetmu sendiri. Keputusan soal uang tetap tanggung jawabmu. Konsultasikan ke penasihat berlisensi sebelum beli atau jual.",
+        "disclaimer_short": "Sinyal opini saja, bukan saran investasi: waspada buzzer dan keterbatasan model, keputusan uang tetap di tanganmu.",
     },
 }
 
