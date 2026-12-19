@@ -1,4 +1,4 @@
-"""Audit app: 6 halaman x EN/ID, arus utama, edge case, dan regresi bug."""
+"""Audit app: 8 halaman x EN/ID, arus utama, edge case, dan regresi bug."""
 
 import sys
 from pathlib import Path
@@ -23,6 +23,7 @@ HEADERS = {
     "app_pages/berita.py": ("Live news", "Berita live"),
     "app_pages/market.py": ("Market", "Pasar"),
     "app_pages/monitor.py": ("Monitor", "Monitor"),
+    "app_pages/referensi.py": ("References", "Referensi"),
 }
 
 
@@ -90,23 +91,17 @@ def test_indonesian_toggle():
     assert at.warning, "peringatan teks kosong tidak muncul"
 
 
-def test_overview_loads():
-    at = AppTest.from_file("../app.py").run(timeout=120)
-    assert not at.exception
-    at.switch_page("app_pages/overview.py").run(timeout=120)
-    assert not at.exception
+@pytest.mark.parametrize("lang", ["en", "id"])
+def test_overview_loads(lang):
+    at = _go("app_pages/overview.py", lang=lang, timeout=180)
     assert len(at.metric) == 4
 
 
-def test_references_page():
-    from pathlib import Path
-
-    at = AppTest.from_file("../app.py").run(timeout=120)
-    assert not at.exception
-    at.switch_page("app_pages/referensi.py").run(timeout=60)
-    assert not at.exception
-    assert at.header[0].value == "References"
-    assert len(at.download_button) == 12
+@pytest.mark.parametrize(("lang", "header"), [("en", "References"), ("id", "Referensi")])
+def test_references_page(lang, header):
+    at = _go("app_pages/referensi.py", lang=lang)
+    assert at.header[0].value == header
+    assert len(at.download_button) == 14
     base = Path(__file__).resolve().parent.parent
     for b in at.download_button:
         fname = b.label.split(" (")[0]
@@ -125,7 +120,7 @@ def test_query_prefill():
 
 @pytest.mark.parametrize("lang", ["en", "id"])
 def test_all_pages_headers(lang):
-    """Navigasi 6 halaman: tiap header sesuai bahasa, tanpa exception."""
+    """Navigasi 8 halaman: tiap header sesuai bahasa, tanpa exception."""
     at = AppTest.from_file("../app.py")
     if lang == "id":
         at.session_state["lang"] = "id"
@@ -413,10 +408,11 @@ def test_market_offline_shows_error_mock():
         assert at.error, "pesan pasar tidak terjangkau tidak muncul"
 
 
-def test_market_renders_mock():
+@pytest.mark.parametrize("lang", ["en", "id"])
+def test_market_renders_mock(lang):
     """Bentuk kolom MultiIndex yfinance asli harus bisa tampil."""
     with patch.object(lib_model, "load_jkse", return_value=_fake_prices()):
-        at = _go("app_pages/market.py")
+        at = _go("app_pages/market.py", lang=lang)
         assert not at.exception
         assert len(at.metric) == 2
         assert any("15" in c.value and "2026" in c.value for c in at.caption)
@@ -430,14 +426,15 @@ def test_overview_offline_degrades_mock():
         assert any(m.value == "--" for m in at.metric)
 
 
-def test_monitor_with_log_mock(_log_swap):
+@pytest.mark.parametrize("lang", ["en", "id"])
+def test_monitor_with_log_mock(lang, _log_swap):
     """Log 3 hari: metrik tampil, tren tidak minta hari tambahan."""
     _log_swap.write_text("tanggal,halaman,prediksi,confidence\n"
                          "2026-12-10T10:00:00,predict,Positive,0.8\n"
                          "2026-12-11T10:00:00,predict,Negative,0.7\n"
                          "2026-12-12T10:00:00,predict,Positive,0.9\n", encoding="utf-8")
     with patch.object(lib_model, "load_jkse", return_value=_fake_prices()):
-        at = _go("app_pages/monitor.py", timeout=180)
+        at = _go("app_pages/monitor.py", lang=lang, timeout=180)
         assert not at.exception
         vals = {m.label: m.value for m in at.metric}
         assert vals.get("Total") == "3"
@@ -627,7 +624,8 @@ def test_help_texts_nonempty_both_langs():
     from lib_i18n import STR
 
     keys = ["nav_predict_help", "nav_batch_help", "nav_news_help", "nav_market_help",
-            "nav_monitor_help", "nav_overview_help", "pred_en_help", "batch_file_help",
+            "nav_monitor_help", "nav_overview_help", "nav_about_help", "nav_ref_help",
+            "pred_en_help", "batch_file_help",
             "batch_max_help", "news_source_help", "news_filter_help", "mkt_period_help"]
     for key in keys:
         for lang in ("en", "id"):
@@ -640,3 +638,84 @@ def test_emiten_no_substring_false_positive():
 
     assert tag_emiten("kemandirian finansial penting bagi investor") == []
     assert tag_emiten("Bank Mandiri dan BRI kompak menguat") == ["BBRI", "BMRI"]
+
+def test_default_page_is_about():
+    """Landing default adalah About tanpa switch halaman."""
+    at = AppTest.from_file("../app.py").run(timeout=120)
+    assert not at.exception
+    assert at.header[0].value == "About this project"
+
+
+@pytest.mark.parametrize(("lang", "header", "enter"), [
+    ("en", "About this project", "Enter the dashboard"),
+    ("id", "Tentang proyek ini", "Masuk ke dasbor"),
+])
+def test_about_renders_and_logo(lang, header, enter):
+    """About render EN+ID: header, 2 gambar, 3 metrik, file logo ada."""
+    assert (BASE / "gambar" / "logo_unindra.png").exists()
+    assert (BASE / "social-preview.png").exists()
+    at = _go("app_pages/about.py", lang=lang)
+    assert at.header[0].value == header
+    assert len(at.image) == 2
+    assert len(at.metric) == 3
+    assert {m.label for m in at.metric} == {"F1-macro", "Fresh-test gain", "Training texts"}
+    assert [p.value for p in at.page_link] == [enter]
+
+
+def test_predict_id_flow():
+    """Alur prediksi ID: sampel lalu prediksi jalan sampai metrik."""
+    at = _go("app_pages/prediksi.py", lang="id")
+    assert at.header[0].value == "Sentimen saham Indonesia"
+    at.button(key="contoh_pos").click().run(timeout=120)
+    at.button(key="prediksi").click().run(timeout=120)
+    assert not at.exception
+    assert at.session_state["pred_result"]["label"] == "Positive"
+    assert at.metric
+
+
+def test_predict_5000_char_truncated():
+    """Teks 5000 char dipotong ke 2000 dengan toast, prediksi tetap jalan."""
+    at = _go("app_pages/prediksi.py")
+    at.text_area(key="teks").set_value("a" * 5000).run(timeout=120)
+    at.button(key="prediksi").click().run(timeout=120)
+    assert not at.exception
+    assert any("2000" in x.value for x in at.toast)
+    assert at.metric
+
+
+@pytest.mark.parametrize("lang", ["en", "id"])
+def test_overview_training_delta_correct(lang):
+    """Regresi: delta teks latih +404 (2630 plus 404 sama dengan 3034)."""
+    at = _go("app_pages/overview.py", lang=lang, timeout=180)
+    vals = {m.label: (m.value, m.delta) for m in at.metric}
+    label = "Teks latih" if lang == "id" else "Training texts"
+    assert vals[label] == ("3,034", "+404")
+
+
+@pytest.mark.parametrize(("isi", "pesan"), [
+    ("teks\n", "CSV kosong (0 baris)."),
+    ("a,b\n1,2\n3,4\n", "Tidak ada kolom teks di CSV ini."),
+])
+def test_batch_bad_csv_warns_id(isi, pesan):
+    at = _go("app_pages/batch.py", lang="id")
+    at.file_uploader(key="batch_file").set_value(
+        [("uji.csv", isi.encode(), "text/csv")]).run(timeout=120)
+    assert not at.exception
+    assert any(pesan in w.value for w in at.warning)
+
+
+def test_t_fail_soft_apptest():
+    """Kunci hilang tampil mentah tanpa crash di halaman Prediksi."""
+    from lib_i18n import STR
+
+    en_bak = STR["en"].pop("pred_btn", None)
+    id_bak = STR["id"].pop("pred_btn", None)
+    try:
+        at = _go("app_pages/prediksi.py")
+        labels = [b.label for b in at.button]
+        assert "pred_btn" in labels
+    finally:
+        if en_bak is not None:
+            STR["en"]["pred_btn"] = en_bak
+        if id_bak is not None:
+            STR["id"]["pred_btn"] = id_bak

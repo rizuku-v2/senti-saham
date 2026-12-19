@@ -26,6 +26,9 @@ FILES = [
         ("Laporan_ML_ProyekAkhir.pdf", "application/pdf"),
         ("Presentasi_ML_ProyekAkhir.pptx",
          "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+        ("Makalah_UNINDRA_RizkiFadhilah.pdf", "application/pdf"),
+        ("Makalah_UNINDRA_RizkiFadhilah.docx",
+         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     ]),
 ]
 

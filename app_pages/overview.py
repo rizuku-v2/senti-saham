@@ -31,7 +31,7 @@ except Exception:  # noqa: BLE001 - offline, degrade gracefully
 k1, k2, k3, k4 = st.columns(4)
 k1.metric(t("ov_kpi_fresh"), f"{comb_fresh:.3f}", f"{comb_fresh - base_fresh:+.3f}")
 k2.metric(t("ov_kpi_f1"), f"{comb_ids:.3f}", f"{comb_ids - base_ids:+.3f}")
-k3.metric(t("ov_kpi_texts"), "3,034", "+578")
+k3.metric(t("ov_kpi_texts"), "3,034", "+404")
 if ihsg_ok:
     k4.metric(t("ov_kpi_ihsg"), f"{ihsg_last:,.0f}", f"{ihsg_pct:+.1f}%")
 else:
