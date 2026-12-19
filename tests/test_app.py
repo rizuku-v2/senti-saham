@@ -95,6 +95,22 @@ def test_overview_loads():
     assert len(at.metric) == 4
 
 
+def test_references_page():
+    from pathlib import Path
+
+    at = AppTest.from_file("../app.py").run(timeout=120)
+    assert not at.exception
+    at.switch_page("app_pages/referensi.py").run(timeout=60)
+    assert not at.exception
+    assert at.header[0].value == "References"
+    assert len(at.download_button) == 12
+    base = Path("../")
+    for b in at.download_button:
+        fname = b.label.split(" (")[0]
+        shown_kb = int(b.label.rsplit("(", 1)[1].replace(" KB)", ""))
+        assert shown_kb == round((base / fname).stat().st_size / 1024)
+
+
 def test_query_prefill():
     at = AppTest.from_file("../app.py")
     at.query_params["text"] = "Saham BBCA terbang tinggi"

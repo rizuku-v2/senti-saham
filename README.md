@@ -16,6 +16,7 @@ Built by [Rizki Fadhilah](https://github.com/rizuku-v2) as a machine learning co
 - Live News: fetch fresh ID and global market headlines over RSS, translate the English ones, then score each.
 - Market: Jakarta Composite Index (IHSG / ^JKSE) chart with last close and period change, via Yahoo Finance.
 - Monitor: local prediction log with counts, a distribution chart and recent rows, plus sentiment-vs-IHSG trend overlays (training history and your own log).
+- References: design inspirations, dataset attribution, and direct downloads of every dataset, the model, the metrics, and the report.
 - Per-emiten breakdown (BBCA, BBRI, BMRI, BBNI, BRIS, TLKM, ASII, UNVR, GOTO, ADRO) on the Batch and Live News pages.
 - REST API (`api.py`, FastAPI): `POST /predict` returns label, confidence and probabilities; runs under uvicorn.
 - Docker (`Dockerfile`): one image that serves the API on port 8000.

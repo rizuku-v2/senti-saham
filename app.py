@@ -66,6 +66,12 @@ page = st.navigation(
             icon=":material/monitoring:",
             help=t("nav_monitor_help"),
         ),
+        st.Page(
+            "app_pages/referensi.py",
+            title=t("nav_ref"),
+            icon=":material/menu_book:",
+            help=t("nav_ref_help"),
+        ),
     ],
     position="sidebar",
 )

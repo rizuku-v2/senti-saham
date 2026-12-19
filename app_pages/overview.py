@@ -86,12 +86,13 @@ with st.container(border=True):
 
 with st.container(border=True):
     st.subheader(t("ov_links"), icon=":material/rocket_launch:")
-    l1, l2, l3, l4, l5 = st.columns(5)
+    l1, l2, l3, l4, l5, l6 = st.columns(6)
     l1.page_link("app_pages/prediksi.py", label=t("nav_predict"), icon=":material/edit_note:")
     l2.page_link("app_pages/batch.py", label=t("nav_batch"), icon=":material/table_chart:")
     l3.page_link("app_pages/berita.py", label=t("nav_news"), icon=":material/newspaper:")
     l4.page_link("app_pages/market.py", label=t("nav_market"), icon=":material/candlestick_chart:")
     l5.page_link("app_pages/monitor.py", label=t("nav_monitor"), icon=":material/monitoring:")
+    l6.page_link("app_pages/referensi.py", label=t("nav_ref"), icon=":material/menu_book:")
 
 with st.expander(t("ov_credits"), icon=":material/favorite:"):
     st.markdown(t("ov_credits_body"))
