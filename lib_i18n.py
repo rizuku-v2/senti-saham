@@ -1,5 +1,7 @@
 """UI strings in English and Indonesian. Widget keys stay the same in both."""
 
+# v8pages: nav_about/nav_ref keys live here; Cloud must restart to pick them up.
+
 import streamlit as st
 
 STR = {
