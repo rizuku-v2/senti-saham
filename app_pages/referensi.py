@@ -41,6 +41,14 @@ with st.container(border=True):
     st.markdown(t("ref_data_body"))
 
 with st.container(border=True):
+    st.subheader(t("ref_bg"), icon=":material/history_edu:")
+    st.markdown(t("ref_bg_body"))
+
+with st.container(border=True):
+    st.subheader(t("ref_links"), icon=":material/link:")
+    st.markdown(t("ref_links_body"))
+
+with st.container(border=True):
     st.subheader(t("ref_dl"), icon=":material/download:")
     st.caption(t("ref_dl_cap"))
     for group_key, files in FILES:

@@ -16,6 +16,7 @@ LOG = BASE / "data_log.csv"
 KOREKSI = BASE / "data_koreksi.csv"
 
 HEADERS = {
+    "app_pages/about.py": ("About this project", "Tentang proyek ini"),
     "app_pages/overview.py": ("Market sentiment dashboard", "Dasbor sentimen pasar"),
     "app_pages/prediksi.py": ("Indonesian stock sentiment", "Sentimen saham Indonesia"),
     "app_pages/batch.py": ("Batch CSV analysis", "Analisis batch CSV"),
@@ -58,7 +59,7 @@ def _go(page, lang="en", timeout=120):
         at.session_state["lang"] = "id"
     at.run(timeout=timeout)
     assert not at.exception
-    if page != "app_pages/overview.py":
+    if page != "app_pages/about.py":
         at.switch_page(page).run(timeout=timeout)
         assert not at.exception
     return at
@@ -91,6 +92,8 @@ def test_indonesian_toggle():
 
 def test_overview_loads():
     at = AppTest.from_file("../app.py").run(timeout=120)
+    assert not at.exception
+    at.switch_page("app_pages/overview.py").run(timeout=120)
     assert not at.exception
     assert len(at.metric) == 4
 

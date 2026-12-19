@@ -10,6 +10,7 @@ Built by [Rizki Fadhilah](https://github.com/rizuku-v2) as a machine learning co
 
 ## What is inside
 
+- About: author attribution and project identity, with the UNINDRA logo.
 - Overview: KPI dashboard with model comparison, training data and a market snapshot.
 - Predict: paste one Indonesian post or headline and get its sentiment with probabilities.
 - Batch CSV: upload a CSV of texts, get a sentiment summary plus a downloadable result file.
@@ -50,6 +51,7 @@ This is the script that counts; the `.ipynb` notebook mirrors it for Colab. It w
 - `model_sentimen.joblib`: winning model (combined scenario)
 - `hasil_*.csv`, `gambar/`: metrics and plots
 - `buat_laporan.py`, `buat_peta.py`, `buat_social.py`: report, map and social image generators; PDF, PPTX: report and slides
+- `buat_makalah.py`, `Makalah_UNINDRA_RizkiFadhilah.pdf`, `.docx`: UNINDRA-style paper (cover, approval, Bab I-V, references)
 - `tests/`: tests run by CI
 
 ## Data
@@ -65,6 +67,10 @@ Tweets from ID-SMSA (Hartanto et al., Data in Brief 2025, doi:10.1016/j.dib.2025
 - [Detik Finance RSS](https://finance.detik.com/rss): fresh headline source for data_fresh.csv.
 - [CNBC Indonesia market RSS](https://www.cnbcindonesia.com/market/rss): fresh headline source for data_fresh.csv.
 - [Antara ekonomi RSS](https://www.antaranews.com/rss/ekonomi): fresh headline source for data_fresh.csv.
+
+## Background
+
+This project was first scoped as Telco churn, then moved away because [anesriad/Telco-Customer-Churn-ML](https://github.com/anesriad/Telco-Customer-Churn-ML) (465 stars) already covers that dataset end to end. Same ML complexity class, zero template overlap: ID-SMSA stock sentiment had no end-to-end project at all.
 
 ## Design references
 

@@ -28,7 +28,7 @@ d.text((84, 340), "Indonesian stock sentiment classifier + live market monitor",
        fill=MUTED, font=font(40))
 y = 410
 for chip in ("F1-macro 0.748  |  fresh-test +0.063",
-             "7 pages: Overview + Predict + Batch + News + Market + Monitor + Refs",
+             "8 pages: About + Overview + Predict + Batch + News + Market + Monitor + Refs",
              "Dataset 3,288 + 578 fresh"):
     f = font(30)
     bb = d.textbbox((0, 0), chip, font=f)

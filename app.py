@@ -10,6 +10,7 @@ st.set_page_config(
     page_icon=":material/candlestick_chart:",
     layout="wide",
 )
+st.logo("gambar/logo_unindra.png", link="https://unindra.ac.id", size="large")
 style_metric_cards(
     background_color="#1E293B",
     border_color="#334155",
@@ -30,11 +31,17 @@ st.sidebar.radio(
 page = st.navigation(
     [
         st.Page(
+            "app_pages/about.py",
+            title=t("nav_about"),
+            icon=":material/badge:",
+            help=t("nav_about_help"),
+            default=True,
+        ),
+        st.Page(
             "app_pages/overview.py",
             title=t("nav_overview"),
             icon=":material/dashboard:",
             help=t("nav_overview_help"),
-            default=True,
         ),
         st.Page(
             "app_pages/prediksi.py",
