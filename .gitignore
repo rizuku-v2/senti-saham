@@ -6,6 +6,8 @@ venv/
 .streamlit/secrets.toml
 .ipynb_checkpoints/
 *_tmp.csv
+*.bak_audit
 *.log
+_scale_tmp/
 data_log.csv
 data_koreksi.csv

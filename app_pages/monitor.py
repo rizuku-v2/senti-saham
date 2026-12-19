@@ -52,15 +52,17 @@ with st.container(border=True):
 
 with st.container(border=True):
     st.subheader(t("mon_trend_log"), icon=":material/timeline:")
-    if LOG_PATH.exists():
-        logdf = pd.read_csv(LOG_PATH)
-    else:
-        logdf = pd.DataFrame()
-    if logdf.empty or "prediksi" not in logdf.columns:
+    try:
+        logdf = pd.read_csv(LOG_PATH) if LOG_PATH.exists() else pd.DataFrame()
+    except Exception:  # noqa: BLE001 - corrupt log, friendly message
+        st.error(t("mon_read_err"), icon=":material/warning:")
+        st.stop()
+    if logdf.empty or "prediksi" not in logdf.columns or "tanggal" not in logdf.columns:
         st.info(t("mon_empty").format(page=t("nav_predict")), icon=":material/info:")
     else:
-        logdf["day"] = pd.to_datetime(logdf["tanggal"]).dt.date
-        daily = logdf.assign(score=logdf["prediksi"].map(SCORE)).groupby("day")["score"].mean()
+        days = pd.to_datetime(logdf["tanggal"], format="mixed", errors="coerce").dt.date
+        valid = logdf.assign(day=days).dropna(subset=["day"])
+        daily = valid.assign(score=valid["prediksi"].map(SCORE)).groupby("day")["score"].mean()
         if daily.nunique() == 0 or len(daily) < 2:
             st.info(t("mon_need_days"), icon=":material/info:")
         else:

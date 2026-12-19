@@ -1,4 +1,4 @@
-# Panduan Label Sentimen — data_fresh.csv
+# Panduan Label Sentimen - data_fresh.csv
 
 Anotasi manual 578 headline pasar modal/keuangan Indonesia (18 Des 2026)
 dari feed RSS detikFinance (+subkanal bursa/moneter/energi/infrastruktur/bisnis),
@@ -6,7 +6,7 @@ CNBC Indonesia (market + news), dan Antara (ekonomi).
 Kolom: `teks,label,sumber,tanggal`. Label: `Positive` / `Neutral` / `Negative`.
 Satuan anotasi = judul apa adanya (tanpa klik isi berita).
 
-## 1. Positive — kabar baik / optimisme
+## 1. Positive - kabar baik / optimisme
 
 - Pasar menguat: IHSG/rupiah/emas/saham naik, menguat, melesat, rebound, zona hijau.
 - Kinerja emiten baik: laba naik, rekor, tembus target, kontrak/proyek baru,
@@ -19,7 +19,7 @@ Satuan anotasi = judul apa adanya (tanpa klik isi berita).
 - Reformasi/penguatan pasar: indeks baru, kerja sama bursa, pengawasan modern,
   restitusi dana ke investor, penjaminan polis.
 
-## 2. Negative — kabar buruk / risiko
+## 2. Negative - kabar buruk / risiko
 
 - Pasar melemah: IHSG/rupiah melemah, anjlok, terkoreksi, zona merah, transaksi ambruk.
 - Kinerja buruk: rugi, gagal bayar, PKPU, delisting, suspensi/gembok, divestasi
@@ -33,7 +33,7 @@ Satuan anotasi = judul apa adanya (tanpa klik isi berita).
 - Sinyal dovish-hawkish negatif: kenaikan suku bunga The Fed/BI yang dibingkai
   sebagai tekanan ("dibayangi", "tekanan berlapis", "perang bunga memanas").
 
-## 3. Neutral — faktual tanpa muatan
+## 3. Neutral - faktual tanpa muatan
 
 - Kutipan datar: level kurs/indeks tanpa kata sifat ("dibuka ke Rp18.435",
   "parkir di Rp18.420", "masih betah di Rp18.400").
@@ -65,7 +65,7 @@ Satuan anotasi = judul apa adanya (tanpa klik isi berita).
 8. "Mundur/mengundurkan diri" (pejabat pergi) → Negative; "perubahan kepemimpinan"
    (istilah korporat netral + RUPSLB) → Neutral; promosi/mutasi global → Positive.
 
-## 5. Jejak anotasi — 6 contoh tersulit
+## 5. Jejak anotasi - 6 contoh tersulit
 
 1. "Asing Terus Kabur, IHSG Menguat-Rupiah Tertahan di Rp 18.400/USD"
    → **Negative**. Tiga sinyal (kabur=neg, menguat=pos, tertahan=neg); sisi

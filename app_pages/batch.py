@@ -25,14 +25,21 @@ with st.container(border=True):
         st.session_state["batch_df"] = pd.read_csv(DATA_PATH).sample(
             200, random_state=42).reset_index(drop=True)
         st.session_state["batch_src"] = t("batch_src_sample")
+        st.session_state.pop("batch_hasil", None)
 
-if berkas is not None:
-    try:
-        st.session_state["batch_df"] = pd.read_csv(berkas)
-        st.session_state["batch_src"] = berkas.name
-    except Exception as exc:  # noqa: BLE001 - show as is to the user
-        st.error(t("batch_read_err").format(exc=exc))
-        st.stop()
+if berkas is None:
+    st.session_state.pop("batch_upload_sig", None)
+elif not pakai_contoh:
+    sig = (berkas.name, berkas.size)
+    if st.session_state.get("batch_upload_sig") != sig:
+        try:
+            st.session_state["batch_df"] = pd.read_csv(berkas)
+            st.session_state["batch_src"] = berkas.name
+            st.session_state["batch_upload_sig"] = sig
+            st.session_state.pop("batch_hasil", None)
+        except Exception as exc:  # noqa: BLE001 - show as is to the user
+            st.error(t("batch_read_err").format(exc=exc))
+            st.stop()
 
 df = st.session_state.get("batch_df")
 if df is None:

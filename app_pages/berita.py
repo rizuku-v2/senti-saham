@@ -12,6 +12,19 @@ RSS_ID = "https://www.cnbcindonesia.com/market/rss"
 SOURCE_ID = "CNBC Indonesia Market"
 RSS_GLOBAL = "https://www.cnbc.com/id/100003114/device/rss/rss.html"
 SOURCE_GLOBAL = "CNBC US Markets"
+FEEDS_ID = (
+    (RSS_ID, SOURCE_ID),
+    ("https://rss.tempo.co/bisnis", "Tempo Bisnis"),
+    ("https://feed.liputan6.com/rss/bisnis", "Liputan6 Bisnis"),
+    ("https://www.republika.co.id/rss/ekonomi", "Republika Ekonomi"),
+    ("https://sindikasi.okezone.com/index.php/rss/11/RSS2.0/", "Okezone Economy"),
+)
+FEEDS_GLOBAL = (
+    (RSS_GLOBAL, SOURCE_GLOBAL),
+    ("https://www.marketwatch.com/rss/marketpulse", "MarketWatch MarketPulse"),
+    ("https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US",
+     "Yahoo Finance S&P 500"),
+)
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36 senti-saham/1.0")
 KEYWORDS_ID = ("saham", "ihsg", "bursa", "emiten", "investor", "dividen", "rupiah",
@@ -20,7 +33,9 @@ KEYWORDS_ID = ("saham", "ihsg", "bursa", "emiten", "investor", "dividen", "rupia
                "suku bunga", "inflasi")
 KEYWORDS_EN = ("stock", "market", "share", "nasdaq", "dow", "s&p", "wall street",
                "fed", "inflation", "earning", "ipo", "dividend", "treasury",
-               "recession", "interest rate", "rate cut", "investor", "bank")
+               "recession", "interest rate", "rate cut", "investor", "bank",
+               "jobs", "payroll", "unemployment", "gdp", "tariff", "rally",
+               "selloff", "sell-off", "bitcoin", "crypto")
 TRANSLATE_CAP = 40
 
 
@@ -46,6 +61,32 @@ def load_source(url, source, lang):
         r["source"] = source
         r["lang"] = lang
     return rows
+
+
+def load_group(feeds, lang):
+    """Fetch every feed in a group; one dead feed never kills the rest.
+
+    Returns (rows, failed): rows deduplicated by title plus link, and the
+    names of sources that failed so the page can name them.
+    """
+    rows, failed, seen = [], [], set()
+    for url, source in feeds:
+        try:
+            for r in load_source(url, source, lang):
+                key = (r["title"].strip().lower(), r["link"])
+                if key not in seen:
+                    seen.add(key)
+                    rows.append(r)
+        except Exception:  # noqa: BLE001 - per-feed failure, reported by name
+            failed.append(source)
+    return rows, failed
+
+
+def warn_failed(failed):
+    """Bilingual per-feed notice without needing a new i18n key."""
+    if failed:
+        st.warning(f"Feed tidak terjangkau / unreachable: {', '.join(failed)}",
+                   icon=":material/warning:")
 
 
 bundle = bundle_atau_stop()
@@ -79,19 +120,22 @@ if muat or ("berita_rows" in st.session_state and loaded_src == sumber):
         with st.spinner(t("news_fetching")):
             rows = []
             if sumber in ("id", "both"):
-                try:
-                    rows += load_source(RSS_ID, SOURCE_ID, "id")
-                except Exception:  # noqa: BLE001 - network failure, friendly message
+                rows_id, gagal_id = load_group(FEEDS_ID, "id")
+                if not rows_id:
                     st.error(t("news_err_id"), icon=":material/warning:")
                     st.stop()
+                warn_failed(gagal_id)
+                rows += rows_id
             if sumber in ("global", "both"):
-                try:
-                    rows += load_source(RSS_GLOBAL, SOURCE_GLOBAL, "en")
-                except Exception:  # noqa: BLE001 - global feed down, report it
+                rows_en, gagal_en = load_group(FEEDS_GLOBAL, "en")
+                if not rows_en:
                     if sumber == "global":
                         st.error(t("news_err_global"), icon=":material/warning:")
                         st.stop()
                     st.warning(t("news_warn_global"), icon=":material/warning:")
+                else:
+                    warn_failed(gagal_en)
+                    rows += rows_en
             st.session_state["berita_rows"] = rows
             st.session_state["berita_src_loaded"] = sumber
             st.session_state.pop("berita_hasil", None)
@@ -143,6 +187,9 @@ if muat or ("berita_rows" in st.session_state and loaded_src == sumber):
             bar.empty()
             s.update(label=t("news_done").format(n=len(rows)), state="complete", expanded=False)
         st.session_state["berita_hasil"] = pd.DataFrame(hasil)
+
+if st.session_state.get("berita_src_loaded") != sumber:
+    st.session_state.pop("berita_hasil", None)
 
 out = st.session_state.get("berita_hasil")
 if out is not None and not out.empty:
