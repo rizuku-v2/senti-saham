@@ -92,3 +92,6 @@ with st.container(border=True):
     l3.page_link("app_pages/berita.py", label=t("nav_news"), icon=":material/newspaper:")
     l4.page_link("app_pages/market.py", label=t("nav_market"), icon=":material/candlestick_chart:")
     l5.page_link("app_pages/monitor.py", label=t("nav_monitor"), icon=":material/monitoring:")
+
+with st.expander(t("ov_credits"), icon=":material/favorite:"):
+    st.markdown(t("ov_credits_body"))

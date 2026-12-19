@@ -76,4 +76,5 @@ st.sidebar.markdown(
 )
 st.sidebar.caption(t("nav_star"))
 st.sidebar.caption(t("disclaimer_short"))
+st.sidebar.markdown("Built by [Rizki Fadhilah](https://github.com/rizuku-v2)")
 page.run()
