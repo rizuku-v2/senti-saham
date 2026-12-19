@@ -565,7 +565,8 @@ REFS = [
     "Data in Brief, 60, 111571. https://doi.org/" + DOI,
     "Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., "
     "Grisel, O., dkk. (2011). Scikit-learn: Machine learning in Python. "
-    "Journal of Machine Learning Research, 12, 2825-2830.",
+    "Journal of Machine Learning Research, 12, 2825-2830. "
+    "https://scikit-learn.org",
     "Sparck Jones, K. (1972). A statistical interpretation of term specificity "
     "and its application in retrieval. Journal of Documentation, 28(1), 11-21.",
     "Streamlit Inc. (2024). Streamlit documentation. https://docs.streamlit.io",
@@ -577,7 +578,20 @@ REFS = [
 TOC_FRONT = [("LEMBAR PENGESAHAN", "pengesahan", 0), ("KATA PENGANTAR", "pengantar", 0),
              ("DAFTAR ISI", "toc", 0), ("DAFTAR GAMBAR", "daftargambar", 0),
              ("DAFTAR TABEL", "daftartabel", 0)]
-TOC_BACK = [("DAFTAR PUSTAKA", "pustaka", 0)]
+TOC_BACK = [("DAFTAR PUSTAKA", "pustaka", 0),
+            ("LAMPIRAN A. TAUTAN PROYEK DAN DATA", "lampiran", 0)]
+
+TAUTAN = [
+    ("Kode sumber dan data", "https://github.com/rizuku-v2/senti-saham"),
+    ("Aplikasi demo", "https://senti-saham.streamlit.app/"),
+    ("Dataset ID-SMSA", "https://github.com/rhiosutoyo/ID-SMSA-Indonesian-stock-market-dataset-for-sentiment-analysis"),
+    ("Artikel data ID-SMSA", "https://doi.org/10.1016/j.dib.2025.111571"),
+    ("Dataset IndoNLU SmSA", "https://github.com/indobenchmark/indonlu/tree/master/dataset/smsa_doc-sentiment-prosa"),
+    ("Dataset id-review-gen", "https://huggingface.co/datasets/jakartaresearch/id-review-gen"),
+    ("RSS Detik Finance", "https://finance.detik.com/rss"),
+    ("RSS market CNBC Indonesia", "https://www.cnbcindonesia.com/market/rss"),
+    ("RSS ekonomi Antara", "https://www.antaranews.com/rss/ekonomi"),
+]
 
 
 def toc_entries():
@@ -782,6 +796,16 @@ class PDF(FPDF):
         self.multi_cell(0, LS, caption.replace("  ", " "), align="C")
         self.ln(6)
 
+    def tautan(self, label, url):
+        self.set_font("Times", "", 12)
+        self.set_text_color(0, 0, 0)
+        self.write(LH, f"{label}: ")
+        self.set_text_color(0, 0, 180)
+        self.set_font("Times", "U", 12)
+        self.write(LH, url, link=url)
+        self.set_text_color(0, 0, 0)
+        self.ln(LH + 4)
+
     def baris_daftar(self, teks, halaman, indent, h=LS):
         self.set_font("Times", "", 12)
         num_w = 14
@@ -885,6 +909,16 @@ def render_pdf(logo_path, pages):
     for r in REFS:
         pdf.multi_cell(0, LS, r, align="L")
         pdf.ln(4)
+
+    # lampiran tautan
+    pdf.front_head("LAMPIRAN A", "lampiran")
+    pdf.set_font("Times", "B", 12)
+    pdf.multi_cell(0, LH, "TAUTAN PROYEK DAN DATA", align="C")
+    pdf.ln(2)
+    pdf.para("Seluruh kode, data, dan hasil yang dibahas pada makalah ini "
+             "tersedia publik pada tautan berikut (diakses 19 Desember 2026).")
+    for label, url in TAUTAN:
+        pdf.tautan(label, url)
     return pdf
 
 
@@ -1070,6 +1104,30 @@ def render_docx(logo_path):
         pr = doc.add_paragraph(r)
         pr.paragraph_format.line_spacing = 1.0
         pr.paragraph_format.space_after = Pt(8)
+
+    def hyperlink(pr, url):
+        part = pr.part
+        r_id = part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+        tag = part.element.makeelement(qn("w:hyperlink"), {qn("r:id"): r_id})
+        run = pr.add_run()
+        run.text = url
+        run.font.color.rgb = None
+        run.font.underline = True
+        tag.append(run._r)
+        pr._p.append(tag)
+        return run
+
+    ganti_halaman()
+    center("LAMPIRAN A", bold=True)
+    center("TAUTAN PROYEK DAN DATA", bold=True)
+    isi("Seluruh kode, data, dan hasil yang dibahas pada makalah ini tersedia "
+        "publik pada tautan berikut (diakses 19 Desember 2026).")
+    for label, url in TAUTAN:
+        pr = doc.add_paragraph()
+        pr.paragraph_format.line_spacing = 1.0
+        pr.paragraph_format.space_after = Pt(4)
+        pr.add_run(f"{label}: ")
+        hyperlink(pr, url)
 
     doc.save(DOCX_OUT)
 
