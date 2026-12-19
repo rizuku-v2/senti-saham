@@ -104,7 +104,7 @@ def test_references_page():
     assert not at.exception
     assert at.header[0].value == "References"
     assert len(at.download_button) == 12
-    base = Path("../")
+    base = Path(__file__).resolve().parent.parent
     for b in at.download_button:
         fname = b.label.split(" (")[0]
         shown_kb = int(b.label.rsplit("(", 1)[1].replace(" KB)", ""))
