@@ -352,4 +352,8 @@ def lang():
 
 def t(key):
     table = STR.get(lang(), STR["en"])
-    return table.get(key, STR["en"][key])
+    if key in table:
+        return table[key]
+    if key in STR["en"]:
+        return STR["en"][key]
+    return key
