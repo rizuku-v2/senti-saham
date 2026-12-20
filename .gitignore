@@ -12,3 +12,5 @@ logs-*.txt
 _scale_tmp/
 data_log.csv
 data_koreksi.csv
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit

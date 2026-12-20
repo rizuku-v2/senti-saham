@@ -347,7 +347,7 @@ STR = {
 
 
 def lang():
-    return st.session_state.get("lang", "en")
+    return st.session_state.get("lang", "id")
 
 
 def t(key):

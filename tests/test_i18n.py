@@ -15,7 +15,19 @@ def test_key_parity():
 
 
 def test_known_key_default_lang():
-    assert t("nav_about") == "About"
+    # TEST-CHANGE-DEFAULT: app default is now "id"; pin "en" explicitly.
+    st.session_state["lang"] = "en"
+    try:
+        assert t("nav_about") == "About"
+    finally:
+        del st.session_state["lang"]
+
+
+def test_default_lang_is_indonesian():
+    """Default tanpa session state: Bahasa Indonesia."""
+    if "lang" in st.session_state:
+        del st.session_state["lang"]
+    assert t("nav_about") == "Tentang"
 
 
 def test_missing_key_returns_key():

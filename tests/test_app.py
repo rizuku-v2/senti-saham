@@ -55,9 +55,9 @@ def _log_swap():
 
 
 def _go(page, lang="en", timeout=120):
+    # TEST-CHANGE-DEFAULT: app default is now "id"; pin "en" explicitly.
     at = AppTest.from_file("../app.py")
-    if lang == "id":
-        at.session_state["lang"] = "id"
+    at.session_state["lang"] = lang
     at.run(timeout=timeout)
     assert not at.exception
     if page != "app_pages/about.py":
@@ -78,10 +78,17 @@ def test_prediksi_smoke():
 
 
 def test_indonesian_toggle():
+    # Default ID -> EN -> ID: toggle stabil dua arah.
     at = AppTest.from_file("../app.py").run(timeout=60)
     assert not at.exception
+    assert at.session_state.get("lang", "id") == "id"
     at.switch_page("app_pages/prediksi.py").run(timeout=60)
     assert not at.exception
+    assert at.header[0].value == "Sentimen saham Indonesia"
+    at.session_state["lang"] = "en"
+    at.run(timeout=60)
+    assert not at.exception
+    assert at.header[0].value == "Indonesian stock sentiment"
     at.session_state["lang"] = "id"
     at.run(timeout=60)
     assert not at.exception
@@ -121,9 +128,9 @@ def test_query_prefill():
 @pytest.mark.parametrize("lang", ["en", "id"])
 def test_all_pages_headers(lang):
     """Navigasi 8 halaman: tiap header sesuai bahasa, tanpa exception."""
+    # TEST-CHANGE-DEFAULT: app default is now "id"; pin "en" explicitly.
     at = AppTest.from_file("../app.py")
-    if lang == "id":
-        at.session_state["lang"] = "id"
+    at.session_state["lang"] = lang
     at.run(timeout=120)
     assert not at.exception
     for i, (page, (en, ido)) in enumerate(HEADERS.items()):
@@ -641,7 +648,10 @@ def test_emiten_no_substring_false_positive():
 
 def test_default_page_is_about():
     """Landing default adalah About tanpa switch halaman."""
-    at = AppTest.from_file("../app.py").run(timeout=120)
+    # TEST-CHANGE-DEFAULT: default ID; pin "en" untuk header EN.
+    at = AppTest.from_file("../app.py")
+    at.session_state["lang"] = "en"
+    at.run(timeout=120)
     assert not at.exception
     assert at.header[0].value == "About this project"
 

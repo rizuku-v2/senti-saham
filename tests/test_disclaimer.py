@@ -15,9 +15,9 @@ CASES = [
 
 
 def _run(lang, page=None, timeout=120):
+    # TEST-CHANGE-DEFAULT: app default is now "id"; pin "en" explicitly.
     at = AppTest.from_file("../app.py")
-    if lang == "id":
-        at.session_state["lang"] = "id"
+    at.session_state["lang"] = lang
     at.run(timeout=timeout)
     assert not at.exception
     if page:

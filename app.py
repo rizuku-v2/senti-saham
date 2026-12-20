@@ -7,7 +7,7 @@ from lib_i18n import t
 
 st.set_page_config(
     page_title="Indonesian stock sentiment",
-    page_icon=":material/candlestick_chart:",
+    page_icon="gambar/favicon.svg",
     layout="wide",
 )
 st.logo("gambar/logo_unindra.png", link="https://unindra.ac.id", size="large")
@@ -22,7 +22,7 @@ style_metric_cards(
 
 st.sidebar.radio(
     "Language / Bahasa",
-    ["en", "id"],
+    ["id", "en"],
     format_func=lambda c: {"en": "English", "id": "Indonesia"}[c],
     key="lang",
     horizontal=True,

@@ -2,7 +2,9 @@
 
 ![senti-saham: Indonesian stock sentiment classifier + live market monitor](social-preview.png)
 
-[![demo live](https://img.shields.io/badge/demo-live-brightgreen)](https://senti-saham.streamlit.app/) [![python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![demo live](https://img.shields.io/badge/demo-live-brightgreen)](https://senti-saham.streamlit.app/) [![ci](https://github.com/rizuku-v2/senti-saham/actions/workflows/ci.yml/badge.svg)](https://github.com/rizuku-v2/senti-saham/actions) [![python](https://img.shields.io/badge/python-3.14-blue)](https://www.python.org) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+Baca dalam Bahasa Indonesia: [README.id.md](README.id.md)
 
 Indonesian stock sentiment classifier (Positive / Neutral / Negative) built on TF-IDF plus LogisticRegression, trained on 3,288 ID-SMSA tweets and 578 fresh market headlines labeled by hand in December 2026. On the ID-SMSA test split it scores accuracy 0.767, F1-macro 0.748 and ROC-AUC OvR 0.907; on unseen fresh headlines the combined training reaches F1-macro 0.505 against 0.442 for the tweet-only baseline. Try it live at https://senti-saham.streamlit.app/
 
